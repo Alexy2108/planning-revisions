@@ -469,10 +469,11 @@ const PLANNING = [
     { de:'09:00', a:'11:00', titre:'Projet de prog', type:'prog' },
     { de:'11:00', a:'14:00', titre:'McDo', type:'mcdo' },
     { de:'15:30', a:'18:00', titre:'Projet de prog', type:'prog' },
+    { de:'18:15', a:'20:15', titre:'Salle : Legs', type:'salle' },
   ]},
   { date:'2026-12-14', blocs:[
     { de:'10:15', a:'12:00', titre:'Analyse I, cours (visio)', type:'cours' },
-    { de:'12:30', a:'14:30', titre:'Salle : Legs', type:'salle' },
+    { de:'12:30', a:'14:30', titre:'Salle : Full body', type:'salle' },
     { de:'14:45', a:'19:00', titre:'Projet de prog avec le binôme', type:'prog' },
     { de:'20:00', a:'21:00', titre:'Projet : tests', type:'prog' },
   ]},
@@ -516,19 +517,19 @@ const PLANNING = [
   { date:'2026-12-21', blocs:[
     { de:'09:00', a:'12:00', titre:'Analyse : série 11', type:'revision' },
     { de:'14:00', a:'17:00', titre:'Physique : série 11', type:'revision' },
-    { de:'17:30', a:'19:30', titre:'Salle : Push', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Full body', type:'salle' },
     { de:'20:00', a:'21:30', titre:'Algèbre : série 11 (début)', type:'revision' },
   ]},
   { date:'2026-12-22', blocs:[
     { de:'09:00', a:'12:00', titre:'AICC : série 11', type:'revision' },
-    { de:'12:15', a:'14:15', titre:'Salle : Pull', type:'salle' },
+    { de:'12:15', a:'14:15', titre:'Salle : Push', type:'salle' },
     { de:'14:30', a:'17:15', titre:'Algèbre : série 11 (fin)', type:'revision' },
     { de:'18:00', a:'21:00', titre:'McDo', type:'mcdo' },
   ]},
   { date:'2026-12-23', blocs:[
     { de:'09:00', a:'12:00', titre:'Analyse : série 12', type:'revision' },
     { de:'14:00', a:'17:00', titre:'Analyse : série 13', type:'revision' },
-    { de:'17:30', a:'19:30', titre:'Salle : Legs', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Pull', type:'salle' },
     { de:'20:00', a:'21:30', titre:'Analyse : série 14 (début)', type:'revision' },
   ]},
   { date:'2026-12-24', coucher:false, blocs:[
@@ -542,7 +543,7 @@ const PLANNING = [
     { de:'09:00', a:'11:30', titre:'Physique : série 12', type:'revision' },
     { de:'12:00', a:'13:45', titre:'McDo', type:'mcdo' },
     { de:'15:00', a:'17:30', titre:'Physique : série 13', type:'revision' },
-    { de:'18:00', a:'20:00', titre:'Salle : Full body', type:'salle' },
+    { de:'18:00', a:'20:00', titre:'Salle : Legs', type:'salle' },
   ]},
   { date:'2026-12-27', blocs:[
     { de:'08:30', a:'11:00', titre:'Physique : série 14', type:'revision' },
@@ -552,12 +553,13 @@ const PLANNING = [
   { date:'2026-12-28', blocs:[
     { de:'09:15', a:'12:45', titre:'Physique : examen blanc n°1', type:'revision', blanc:true },
     { de:'14:00', a:'17:00', titre:'Physique : correction de l’examen blanc n°1', type:'revision' },
-    { de:'17:30', a:'19:30', titre:'Salle : Push', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Full body', type:'salle' },
     { de:'20:00', a:'21:30', titre:'Physique : compléter la fiche avec les erreurs du blanc', type:'revision' },
   ]},
   { date:'2026-12-29', blocs:[
     { de:'09:00', a:'12:00', titre:'Algèbre : série 12', type:'revision' },
     { de:'14:00', a:'17:00', titre:'Algèbre : série 13', type:'revision' },
+    { de:'17:30', a:'19:30', titre:'Salle : Push', type:'salle' },
     { moment:'soir', titre:'Soirée libre', type:'libre' },
   ]},
   { date:'2026-12-30', blocs:[
@@ -624,12 +626,13 @@ const PLANNING = [
   { date:'2027-01-11', blocs:[
     { de:'09:15', a:'12:45', titre:'EXAMEN ANALYSE I', type:'examen' },
     { moment:'aprem', titre:'Après-midi : repos', type:'libre' },
+    { de:'17:00', a:'19:00', titre:'Salle : Push', type:'salle' },
     { de:'20:00', a:'21:30', titre:'Physique : relire la fiche', type:'revision' },
   ]},
   { date:'2027-01-12', blocs:[
     { de:'09:15', a:'12:45', titre:'Physique : examen blanc n°2', type:'revision', blanc:true },
     { de:'14:00', a:'17:00', titre:'Physique : correction de l’examen blanc n°2', type:'revision' },
-    { de:'17:30', a:'19:30', titre:'Salle : Push', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Pull', type:'salle' },
   ]},
   { date:'2027-01-13', blocs:[
     { de:'09:15', a:'12:45', titre:'Physique : examen blanc n°3', type:'revision', blanc:true },
@@ -639,12 +642,12 @@ const PLANNING = [
   { date:'2027-01-14', blocs:[
     { de:'09:00', a:'12:00', titre:'Physique : relire la fiche et les erreurs des blancs', type:'revision' },
     { de:'14:00', a:'16:00', titre:'Physique (léger)', type:'revision' },
-    { de:'16:30', a:'18:30', titre:'Salle : Pull (léger)', type:'salle' },
+    { de:'16:30', a:'18:30', titre:'Salle : Legs (léger)', type:'salle' },
   ]},
   { date:'2027-01-15', blocs:[
     { de:'09:15', a:'12:45', titre:'EXAMEN PHYSIQUE', type:'examen' },
     { moment:'aprem', titre:'Après-midi : repos', type:'libre' },
-    { de:'17:00', a:'19:00', titre:'Salle : Legs', type:'salle' },
+    { de:'17:00', a:'19:00', titre:'Salle : Full body', type:'salle' },
   ]},
   { date:'2027-01-16', blocs:[
     { de:'09:15', a:'12:45', titre:'Algèbre : examen blanc n°2', type:'revision', blanc:true },
@@ -664,11 +667,12 @@ const PLANNING = [
   { date:'2027-01-19', blocs:[
     { de:'09:15', a:'12:15', titre:'AICC : examen blanc n°2', type:'revision', blanc:true },
     { de:'14:00', a:'17:00', titre:'AICC : correction de l’examen blanc n°2', type:'revision' },
+    { de:'17:30', a:'19:30', titre:'Salle : Pull', type:'salle' },
   ]},
   { date:'2027-01-20', blocs:[
     { de:'09:15', a:'12:15', titre:'AICC : examen blanc n°3', type:'revision', blanc:true },
     { de:'14:00', a:'17:00', titre:'AICC : correction de l’examen blanc n°3', type:'revision' },
-    { de:'17:30', a:'19:30', titre:'Salle : Pull', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Legs', type:'salle' },
   ]},
   { date:'2027-01-21', blocs:[
     { de:'09:00', a:'12:00', titre:'AICC : points faibles des blancs', type:'revision' },
