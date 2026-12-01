@@ -106,6 +106,9 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .now-main .bar{width:4px;align-self:stretch;border-radius:2px;background:var(--c)}
 .now-title{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin:0}
 .now-time{font-size:15px;color:var(--ink2);margin-top:4px}
+.pomo{font-size:15px;color:var(--ink2);margin-top:12px}
+.pomo b{color:var(--ink);font-weight:600}
+.pomo b.pz{color:var(--green)}
 .prog{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;margin:16px 0 10px}
 .prog i{display:block;height:100%;width:100%;background:var(--c);border-radius:4px;transform-origin:left;transform:scaleX(0);transition:transform .9s var(--spring)}
 .now-foot{display:flex;justify-content:space-between;font-size:15px;color:var(--ink2)}
@@ -138,8 +141,17 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .blk.ex .t{font-weight:700}
 .badge{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 .pt{position:absolute;left:56px;right:0;height:0;border-top:1.5px dashed var(--c);cursor:pointer}
-.pt .pl{position:absolute;left:4px;top:-22px;display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 10px;border-radius:22px;background:var(--card);box-shadow:var(--shadow);font-size:15px;font-weight:600;white-space:nowrap}
+.pt .pl{position:absolute;right:4px;top:-22px;display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 10px;border-radius:22px;background:var(--card);box-shadow:var(--shadow);font-size:15px;font-weight:600;white-space:nowrap}
+.pt.alt .pl{right:auto;left:4px}
 .pt .pl .tm{color:var(--ink2);font-weight:400}
+.zone{position:absolute;left:60px;right:0;border-radius:10px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 0 0 12px;font-size:13px;color:var(--ink2);cursor:pointer;overflow:hidden;background:repeating-linear-gradient(135deg,var(--fill) 0 5px,transparent 5px 11px)}
+.zone b{color:var(--ink);font-weight:600}
+.zone span{padding-bottom:3px}
+.zone.wind,.zone.night{align-items:flex-start}
+.zone.wind span,.zone.night span{padding:3px 0 0}
+.zone.wind{background:var(--fill)}
+.zone .chk{width:32px;height:22px;margin-right:4px}
+.zone .chk svg{width:18px;height:18px}
 .nowline{position:absolute;left:52px;right:0;height:0;border-top:2px solid var(--red);z-index:3;pointer-events:none;transition:transform 1s var(--spring)}
 .nowline::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:5px;background:var(--red)}
 .nowline span{position:absolute;left:-52px;top:-10px;font-size:12px;font-weight:700;color:var(--red);background:var(--card);padding:2px 0;width:44px;text-align:right;font-variant-numeric:tabular-nums}
@@ -366,15 +378,18 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
    - de / a : heures "HH:MM" (fuseau Europe/Zurich)
    - un élément avec "de" mais sans "a" est un moment précis (deadline, coucher)
    - un élément sans heure a un "moment" : matin, aprem, soir, apremsoir, jour
-   - { blocs: 'Analyse' } = trois blocs de révision 9:00–12:00, 14:00–17:00, 19:30–21:00
+   - { blocs: 'Analyse' } = trois blocs de révision 9:00–12:00, 14:00–17:00, 20:00–21:30
+   - blanc:true = examen blanc (d'une traite, sans pomodoro)
+   - au niveau du jour : reveil:'HH:MM' ou coucher:'HH:MM' (false = pas d'heure de coucher)
+   - réveil, mélatonine, coucher et « Temps pour moi » sont ajoutés automatiquement d'après REGLES
    - types : cours, exos, prog, revision, salle, mcdo, examen, libre
    ===================================================================== */
-const BLOCS = [['09:00','12:00'],['14:00','17:00'],['19:30','21:00']];
+const BLOCS = [['09:00','12:00'],['14:00','17:00'],['20:00','21:30']];
 
 const PLANNING = [
   { date:'2026-12-01', blocs:[
     { de:'15:15', a:'17:00', titre:'Algèbre linéaire, cours (visio)', type:'cours' },
-    { de:'17:30', a:'18:45', titre:'Salle : Push', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Push', type:'salle' },
   ], optionnel:[
     'Écrire à mon binôme pour la réunion de demain',
     "Lire l'énoncé du projet en entier (20 min)",
@@ -392,8 +407,8 @@ const PLANNING = [
     { de:'08:15', a:'10:00', titre:'Algèbre linéaire, cours (visio)', type:'cours' },
     { de:'10:15', a:'12:00', titre:'Exos analyse', type:'exos' },
     { de:'12:15', a:'14:00', titre:'Physique, cours', type:'cours' },
-    { de:'14:15', a:'15:30', titre:'Salle : Pull', type:'salle' },
-    { de:'16:00', a:'19:00', titre:'Projet de prog', type:'prog' },
+    { de:'14:15', a:'16:15', titre:'Salle : Pull', type:'salle' },
+    { de:'16:30', a:'19:00', titre:'Projet de prog', type:'prog' },
     { de:'20:00', a:'21:00', titre:'Révision prog : classes, objets', type:'prog' },
   ]},
   { date:'2026-12-04', blocs:[
@@ -403,9 +418,9 @@ const PLANNING = [
     { de:'16:30', a:'18:30', titre:'Projet de prog', type:'prog' },
   ]},
   { date:'2026-12-05', blocs:[
-    { de:'09:30', a:'12:00', titre:'Révision prog : un ancien examen', type:'prog' },
-    { de:'12:30', a:'13:45', titre:'Salle : Legs', type:'salle' },
-    { de:'14:30', a:'18:00', titre:'Projet de prog avec le binôme', type:'prog' },
+    { de:'09:30', a:'12:00', titre:'Révision prog : un ancien examen', type:'prog', blanc:true },
+    { de:'12:30', a:'14:30', titre:'Salle : Legs', type:'salle' },
+    { de:'14:45', a:'18:00', titre:'Projet de prog avec le binôme', type:'prog' },
   ]},
   { date:'2026-12-06', blocs:[
     { de:'09:30', a:'12:00', titre:"Révision prog : corriger l'ancien examen", type:'prog' },
@@ -413,17 +428,17 @@ const PLANNING = [
   ]},
   { date:'2026-12-07', blocs:[
     { de:'10:15', a:'12:00', titre:'Analyse I, cours (visio)', type:'cours' },
-    { de:'12:30', a:'13:45', titre:'Salle : Full body', type:'salle' },
-    { de:'14:00', a:'18:00', titre:'Projet de prog', type:'prog' },
-    { de:'19:30', a:'21:00', titre:'Révision prog : héritage, polymorphisme', type:'prog' },
+    { de:'12:30', a:'14:30', titre:'Salle : Full body', type:'salle' },
+    { de:'14:45', a:'18:30', titre:'Projet de prog', type:'prog' },
+    { de:'19:45', a:'21:15', titre:'Révision prog : héritage, polymorphisme', type:'prog' },
   ]},
   { date:'2026-12-08', blocs:[
     { de:'08:15', a:'10:00', titre:'AICC, cours', type:'cours' },
     { de:'10:15', a:'12:00', titre:'Exos physique', type:'exos' },
     { de:'13:30', a:'15:00', titre:'Révision prog', type:'prog' },
     { de:'15:15', a:'17:00', titre:'Algèbre linéaire, cours (visio)', type:'cours' },
-    { de:'17:30', a:'18:45', titre:'Salle : Push', type:'salle' },
-    { de:'19:30', a:'21:00', titre:'Projet de prog', type:'prog' },
+    { de:'17:30', a:'19:30', titre:'Salle : Push', type:'salle' },
+    { de:'19:45', a:'21:15', titre:'Projet de prog', type:'prog' },
   ]},
   { date:'2026-12-09', blocs:[
     { de:'10:15', a:'12:00', titre:'Analyse I, cours (visio)', type:'cours' },
@@ -436,16 +451,15 @@ const PLANNING = [
     { de:'08:15', a:'10:00', titre:'Algèbre linéaire, cours (visio)', type:'cours' },
     { de:'10:15', a:'12:00', titre:'Exos analyse', type:'exos' },
     { de:'12:15', a:'14:00', titre:'Physique, cours', type:'cours' },
-    { de:'14:15', a:'15:30', titre:'Salle : Pull', type:'salle' },
-    { de:'16:00', a:'19:00', titre:'Ancien examen de prog, chronométré', type:'prog' },
-    { de:'20:00', a:'21:00', titre:'Le corriger', type:'prog' },
+    { de:'14:15', a:'16:15', titre:'Salle : Pull', type:'salle' },
+    { de:'16:30', a:'19:30', titre:'Ancien examen de prog, chronométré', type:'prog', blanc:true },
+    { de:'20:15', a:'21:15', titre:'Le corriger', type:'prog' },
   ]},
   { date:'2026-12-11', blocs:[
     { de:'08:15', a:'10:00', titre:'Exos algèbre', type:'exos' },
     { de:'10:15', a:'12:00', titre:'Exos AICC', type:'exos' },
     { de:'13:15', a:'16:00', titre:'Exos prog : questions aux assistants', type:'exos' },
     { de:'16:30', a:'18:30', titre:'Prog : revoir les points faibles', type:'prog' },
-    { de:'22:30', titre:'Couché tôt', type:'libre' },
   ]},
   { date:'2026-12-12', blocs:[
     { de:'09:00', a:'12:00', titre:'EXAMEN DE PROGRAMMATION', type:'examen' },
@@ -458,8 +472,8 @@ const PLANNING = [
   ]},
   { date:'2026-12-14', blocs:[
     { de:'10:15', a:'12:00', titre:'Analyse I, cours (visio)', type:'cours' },
-    { de:'12:30', a:'13:45', titre:'Salle : Legs', type:'salle' },
-    { de:'14:00', a:'19:00', titre:'Projet de prog avec le binôme', type:'prog' },
+    { de:'12:30', a:'14:30', titre:'Salle : Legs', type:'salle' },
+    { de:'14:45', a:'19:00', titre:'Projet de prog avec le binôme', type:'prog' },
     { de:'20:00', a:'21:00', titre:'Projet : tests', type:'prog' },
   ]},
   { date:'2026-12-15', blocs:[
@@ -467,8 +481,8 @@ const PLANNING = [
     { de:'10:15', a:'12:00', titre:'Exos physique', type:'exos' },
     { de:'13:30', a:'15:00', titre:'Projet de prog', type:'prog' },
     { de:'15:15', a:'17:00', titre:'Algèbre linéaire, cours (visio)', type:'cours' },
-    { de:'17:30', a:'18:45', titre:'Salle : Push', type:'salle' },
-    { de:'19:30', a:'21:00', titre:'Projet : dernières fonctionnalités', type:'prog' },
+    { de:'17:30', a:'19:30', titre:'Salle : Push', type:'salle' },
+    { de:'19:45', a:'21:15', titre:'Projet : dernières fonctionnalités', type:'prog' },
   ]},
   { date:'2026-12-16', blocs:[
     { de:'10:15', a:'12:00', titre:'Analyse I, cours (visio)', type:'cours' },
@@ -481,8 +495,8 @@ const PLANNING = [
     { de:'08:15', a:'10:00', titre:'Algèbre linéaire, cours (visio)', type:'cours' },
     { de:'10:15', a:'12:00', titre:'Dernières vérifications, rendu avant midi', type:'prog' },
     { de:'13:00', titre:'RENDU DU PROJET (deadline)', type:'examen' },
-    { de:'14:15', a:'15:30', titre:'Salle : Pull', type:'salle' },
-    { de:'16:00', a:'18:00', titre:'Préparer la défense', type:'prog' },
+    { de:'14:15', a:'16:15', titre:'Salle : Pull', type:'salle' },
+    { de:'16:30', a:'18:30', titre:'Préparer la défense', type:'prog' },
   ]},
   { date:'2026-12-18', blocs:[
     { de:'08:15', a:'10:00', titre:'Exos algèbre', type:'exos' },
@@ -493,7 +507,7 @@ const PLANNING = [
   { date:'2026-12-19', blocs:[
     { moment:'matin', titre:'Matin : récup, grasse matinée', type:'libre' },
     { de:'12:00', a:'14:00', titre:'McDo', type:'mcdo' },
-    { de:'16:00', a:'17:15', titre:'Salle : Legs', type:'salle' },
+    { de:'16:00', a:'18:00', titre:'Salle : Legs', type:'salle' },
   ]},
   { date:'2026-12-20', blocs:[
     { de:'10:00', a:'15:00', titre:'McDo', type:'mcdo' },
@@ -501,30 +515,30 @@ const PLANNING = [
   ]},
   { date:'2026-12-21', blocs:[
     { blocs:'Analyse' },
-    { de:'17:30', a:'18:45', titre:'Salle : Push', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Push', type:'salle' },
   ]},
   { date:'2026-12-22', blocs:[
     { de:'09:00', a:'12:00', titre:'Analyse', type:'revision' },
-    { de:'12:00', a:'13:15', titre:'Salle : Pull', type:'salle' },
-    { de:'13:30', a:'16:30', titre:'Analyse', type:'revision' },
+    { de:'12:00', a:'14:00', titre:'Salle : Pull', type:'salle' },
+    { de:'14:15', a:'17:15', titre:'Analyse', type:'revision' },
     { de:'18:00', a:'21:00', titre:'McDo', type:'mcdo' },
   ]},
   { date:'2026-12-23', blocs:[
     { blocs:'Analyse' },
-    { de:'17:30', a:'18:45', titre:'Salle : Legs', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Legs', type:'salle' },
   ]},
-  { date:'2026-12-24', blocs:[
+  { date:'2026-12-24', coucher:false, blocs:[
     { de:'09:00', a:'12:00', titre:'Analyse', type:'revision' },
     { moment:'apremsoir', titre:'Après-midi et soir : libre, réveillon', type:'libre' },
   ]},
-  { date:'2026-12-25', blocs:[
+  { date:'2026-12-25', reveil:'08:30', blocs:[
     { moment:'jour', titre:'Noël, libre', type:'libre' },
   ]},
   { date:'2026-12-26', blocs:[
     { de:'09:00', a:'11:30', titre:'Physique', type:'revision' },
     { de:'12:00', a:'13:45', titre:'McDo', type:'mcdo' },
     { de:'15:00', a:'17:30', titre:'Physique', type:'revision' },
-    { de:'18:00', a:'19:15', titre:'Salle : Full body', type:'salle' },
+    { de:'18:00', a:'20:00', titre:'Salle : Full body', type:'salle' },
   ]},
   { date:'2026-12-27', blocs:[
     { de:'08:30', a:'11:00', titre:'Physique', type:'revision' },
@@ -533,7 +547,7 @@ const PLANNING = [
   ]},
   { date:'2026-12-28', blocs:[
     { blocs:'Physique' },
-    { de:'17:30', a:'18:45', titre:'Salle : Push', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Push', type:'salle' },
   ]},
   { date:'2026-12-29', blocs:[
     { de:'09:00', a:'12:00', titre:'Physique : anciens examens', type:'revision' },
@@ -542,34 +556,34 @@ const PLANNING = [
   ]},
   { date:'2026-12-30', blocs:[
     { blocs:'Algèbre' },
-    { de:'17:30', a:'18:45', titre:'Salle : Pull', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Pull', type:'salle' },
   ]},
-  { date:'2026-12-31', blocs:[
+  { date:'2026-12-31', coucher:false, blocs:[
     { de:'09:00', a:'12:00', titre:'Algèbre', type:'revision' },
-    { de:'13:00', a:'14:15', titre:'Salle : Legs', type:'salle' },
-    { de:'14:30', a:'16:30', titre:'Algèbre', type:'revision' },
+    { de:'13:00', a:'15:00', titre:'Salle : Legs', type:'salle' },
+    { de:'15:15', a:'17:15', titre:'Algèbre', type:'revision' },
     { moment:'soir', titre:'Soir : Nouvel An, libre', type:'libre' },
   ]},
-  { date:'2027-01-01', blocs:[
+  { date:'2027-01-01', reveil:'09:30', blocs:[
     { moment:'jour', titre:'Libre (lever avant 10h quand même)', type:'libre' },
   ]},
   { date:'2027-01-02', blocs:[
     { de:'09:00', a:'12:00', titre:'Algèbre', type:'revision' },
     { de:'14:00', a:'17:00', titre:'Algèbre', type:'revision' },
-    { de:'17:30', a:'18:45', titre:'Salle : Full body', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Full body', type:'salle' },
   ]},
   { date:'2027-01-03', blocs:[
     { de:'09:00', a:'11:00', titre:'Algèbre', type:'revision' },
     { de:'11:30', a:'14:00', titre:'McDo', type:'mcdo' },
-    { de:'15:30', a:'18:00', titre:'Algèbre : ancien examen', type:'revision' },
+    { de:'15:30', a:'18:00', titre:'Algèbre : ancien examen', type:'revision', blanc:true },
   ]},
   { date:'2027-01-04', blocs:[
     { blocs:'AICC' },
-    { de:'17:30', a:'18:45', titre:'Salle : Push', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Push', type:'salle' },
   ]},
   { date:'2027-01-05', blocs:[
     { blocs:'AICC' },
-    { de:'17:30', a:'18:45', titre:'Salle : Pull', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Pull', type:'salle' },
   ]},
   { date:'2027-01-06', blocs:[
     { de:'09:00', a:'12:00', titre:'AICC', type:'revision' },
@@ -577,23 +591,23 @@ const PLANNING = [
     { moment:'soir', titre:'Soirée libre', type:'libre' },
   ]},
   { date:'2027-01-07', blocs:[
-    { de:'09:15', a:'12:45', titre:'Analyse : ancien examen chronométré', type:'revision' },
+    { de:'09:15', a:'12:45', titre:'Analyse : ancien examen chronométré', type:'revision', blanc:true },
     { de:'14:00', a:'17:00', titre:'Analyse : correction', type:'revision' },
-    { de:'17:30', a:'18:45', titre:'Salle : Legs', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Legs', type:'salle' },
   ]},
   { date:'2027-01-08', blocs:[
-    { de:'09:15', a:'12:45', titre:'Analyse : 2e ancien examen', type:'revision' },
+    { de:'09:15', a:'12:45', titre:'Analyse : 2e ancien examen', type:'revision', blanc:true },
     { de:'14:00', a:'17:00', titre:'Analyse : correction', type:'revision' },
   ]},
   { date:'2027-01-09', blocs:[
     { de:'09:00', a:'12:00', titre:'Analyse : points faibles', type:'revision' },
     { de:'14:00', a:'17:00', titre:'Analyse : fiche méthodes', type:'revision' },
-    { de:'17:00', a:'18:15', titre:'Salle : Full body', type:'salle' },
+    { de:'17:00', a:'19:00', titre:'Salle : Full body', type:'salle' },
   ]},
   { date:'2027-01-10', blocs:[
     { de:'09:00', a:'12:00', titre:'Analyse : relecture de la fiche', type:'revision' },
     { de:'14:00', a:'16:00', titre:'Analyse (léger)', type:'revision' },
-    { moment:'soir', titre:'Puis repos, couché 22:30', type:'libre', coucher:'22:30' },
+    { moment:'soir', titre:'Puis repos', type:'libre' },
   ]},
   { date:'2027-01-11', blocs:[
     { de:'09:15', a:'12:45', titre:'EXAMEN ANALYSE I', type:'examen' },
@@ -602,48 +616,45 @@ const PLANNING = [
   ]},
   { date:'2027-01-12', blocs:[
     { blocs:'Physique' },
-    { de:'17:30', a:'18:45', titre:'Salle : Push', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Push', type:'salle' },
   ]},
   { date:'2027-01-13', blocs:[
-    { de:'09:15', a:'12:45', titre:'Physique : ancien examen chronométré', type:'revision' },
+    { de:'09:15', a:'12:45', titre:'Physique : ancien examen chronométré', type:'revision', blanc:true },
     { de:'14:00', a:'17:00', titre:'Physique : correction', type:'revision' },
   ]},
   { date:'2027-01-14', blocs:[
     { de:'09:00', a:'12:00', titre:'Physique : points faibles', type:'revision' },
     { de:'14:00', a:'16:00', titre:'Physique (léger)', type:'revision' },
-    { de:'16:30', a:'17:30', titre:'Salle : Pull (léger)', type:'salle' },
-    { de:'22:30', titre:'Couché tôt', type:'libre' },
+    { de:'16:30', a:'18:30', titre:'Salle : Pull (léger)', type:'salle' },
   ]},
   { date:'2027-01-15', blocs:[
     { de:'09:15', a:'12:45', titre:'EXAMEN PHYSIQUE', type:'examen' },
     { moment:'aprem', titre:'Après-midi : repos', type:'libre' },
-    { de:'17:00', a:'18:15', titre:'Salle : Legs', type:'salle' },
+    { de:'17:00', a:'19:00', titre:'Salle : Legs', type:'salle' },
   ]},
   { date:'2027-01-16', blocs:[
     { blocs:'Algèbre' },
   ]},
   { date:'2027-01-17', blocs:[
-    { de:'09:15', a:'12:45', titre:'Algèbre : ancien examen chronométré', type:'revision' },
+    { de:'09:15', a:'12:45', titre:'Algèbre : ancien examen chronométré', type:'revision', blanc:true },
     { de:'14:00', a:'17:00', titre:'Algèbre : correction', type:'revision' },
-    { de:'22:30', titre:'Couché tôt', type:'libre' },
   ]},
   { date:'2027-01-18', blocs:[
     { de:'09:15', a:'12:45', titre:'EXAMEN ALGÈBRE LINÉAIRE', type:'examen' },
     { moment:'aprem', titre:'Après-midi : repos', type:'libre' },
-    { de:'17:00', a:'18:15', titre:'Salle : Push', type:'salle' },
+    { de:'17:00', a:'19:00', titre:'Salle : Push', type:'salle' },
   ]},
   { date:'2027-01-19', blocs:[
     { blocs:'AICC' },
   ]},
   { date:'2027-01-20', blocs:[
-    { de:'09:15', a:'12:15', titre:'AICC : ancien examen chronométré', type:'revision' },
+    { de:'09:15', a:'12:15', titre:'AICC : ancien examen chronométré', type:'revision', blanc:true },
     { de:'14:00', a:'17:00', titre:'AICC : correction', type:'revision' },
-    { de:'17:30', a:'18:45', titre:'Salle : Pull', type:'salle' },
+    { de:'17:30', a:'19:30', titre:'Salle : Pull', type:'salle' },
   ]},
   { date:'2027-01-21', blocs:[
     { de:'09:00', a:'12:00', titre:'AICC : points faibles', type:'revision' },
     { de:'14:00', a:'16:00', titre:'AICC (léger)', type:'revision' },
-    { de:'22:30', titre:'Couché tôt', type:'libre' },
   ]},
   { date:'2027-01-22', blocs:[
     { de:'09:15', a:'12:15', titre:'EXAMEN AICC', type:'examen' },
@@ -662,7 +673,14 @@ const EXAMENS = [
   { matiere:'AICC', date:'2027-01-22', de:'09:15', a:'12:15', coef:7, types:['revision','exos'], motif:/aicc/i },
 ];
 
-const REGLES = { coucher:'23:00', lever:'07:00', leverWeekend:'08:30', ecrans:'22:30', finRevision:'21:30' };
+const REGLES = {
+  reveil:'07:00', reveilWeekend:'07:30',      // réveil constant
+  coucher:'23:15', coucherVeilleWeekend:'23:45', // ~7 h 30 de sommeil
+  melatonine:30,                              // minutes avant le coucher, puis plus d'écrans
+  trajet:15, avantDepart:60,                  // 15 min jusqu'au campus, réveil 1 h avant de partir
+  finRevision:'21:30', loisirsDes:'20:30',    // temps pour moi jusqu'à la mélatonine
+  pomodoro:[50,10],
+};
 
 const TYPES = {
   cours:   { nom:'Cours',              c:'#0A84FF' },
@@ -674,6 +692,8 @@ const TYPES = {
   examen:  { nom:'Examen',             c:'#FF453A' },
   libre:   { nom:'Libre',              c:'#8E8E93' },
 };
+const hm = m => `${pad(Math.floor(m/60)%24)}:${pad(m%60)}`;
+const onCampus = i => ['exos','examen','salle'].includes(i.type) || (i.type==='cours' && !/visio/i.test(i.titre));
 const MOMENTS = { matin:[420,720,'Matin'], aprem:[720,1080,'Après-midi'], soir:[1080,1410,'Soir'], apremsoir:[720,1410,'Après-midi et soir'], jour:[420,1410,'Toute la journée'] };
 
 /* ============================== outils ============================== */
@@ -715,6 +735,21 @@ PLANNING.forEach(j => {
     if (b.blocs) BLOCS.forEach(([de,a]) => items.push({ de, a, titre:b.blocs, type:b.type||'revision' }));
     else items.push({ ...b });
   });
+  /* réveil, mélatonine, coucher, temps pour moi */
+  const tm = items.filter(i => i.de).map(i => ({ ...i, s:toMin(i.de), e:i.a?toMin(i.a):toMin(i.de) })).sort((x,y) => x.s-y.s);
+  const camp = tm.find(onCampus);
+  let wake = j.reveil ? toMin(j.reveil) : toMin(isWE(j.date) ? REGLES.reveilWeekend : REGLES.reveil);
+  let depart = null;
+  if (camp) { depart = camp.s - REGLES.trajet; wake = Math.min(wake, depart - REGLES.avantDepart); }
+  const bed = j.coucher === false ? null : toMin(j.coucher || (isWE(addD(j.date,1)) ? REGLES.coucherVeilleWeekend : REGLES.coucher));
+  items.push({ de:hm(wake), titre:'Réveil', type:'libre', auto:'reveil', depart, camp: camp && camp.titre });
+  if (bed != null) {
+    items.push({ de:hm(bed-REGLES.melatonine), titre:'Mélatonine, écrans coupés', type:'libre', auto:'melatonine' });
+    items.push({ de:hm(bed), titre:'Au lit', type:'libre', auto:'coucher' });
+    const last = tm.reduce((t,i) => Math.max(t, i.e), 0);
+    const st = Math.max(Math.ceil(last/15)*15, toMin(REGLES.loisirsDes)), en = bed - REGLES.melatonine;
+    if (en - st >= 30) items.push({ de:hm(st), a:hm(en), titre:'Temps pour moi : jeux, loisirs', type:'libre', auto:'loisir' });
+  }
   items.forEach(it => {
     it.date = j.date;
     it.s = it.de ? toMin(it.de) : null;
@@ -726,21 +761,19 @@ PLANNING.forEach(j => {
   });
   items.sort((x,y) => (x.s ?? -1) - (y.s ?? -1));
   const opts = (j.optionnel || []).map(t => { const o = { titre:t, type:'libre', opt:true, date:j.date, id:`${j.date}|opt|${t}` }; ITEMS[o.id] = o; return o; });
-  DAYS[j.date] = { date:j.date, items, opts, timed: items.filter(i => i.de), notes: items.filter(i => !i.de) };
+  DAYS[j.date] = { date:j.date, wake, bed, depart, items, opts, timed: items.filter(i => i.de), notes: items.filter(i => !i.de) };
   ORDER.push(j.date);
 });
 const FIRST = ORDER[0], LAST = ORDER[ORDER.length-1];
-const bedOf = date => {
-  const d = DAYS[date]; let b = toMin(REGLES.coucher);
-  if (d) d.items.forEach(i => { if (/couch/i.test(i.titre)) { if (i.coucher) b = toMin(i.coucher); else if (i.de) b = i.s; } });
-  return b;
-};
-const wakeOf = date => {
-  const d = DAYS[date];
-  const m = d && d.items.map(i => i.titre.match(/lever avant (\d+)\s?h/i)).find(Boolean);
-  if (m) return +m[1]*60;
-  return toMin(isWE(date) ? REGLES.leverWeekend : REGLES.lever);
-};
+const bedOf = date => DAYS[date] ? DAYS[date].bed : toMin(REGLES.coucher);
+const wakeOf = date => DAYS[date] ? DAYS[date].wake : toMin(isWE(date) ? REGLES.reveilWeekend : REGLES.reveil);
+const isPomo = i => (i.type==='revision' || i.type==='prog') && i.dur >= 60 && !i.blanc;
+function pomo(i, m){
+  const [f,b] = REGLES.pomodoro, L = f+b, el = m - i.s, n = Math.ceil(i.dur/L - b/L/2) || 1;
+  const k = Math.floor(el/L), r = el - k*L, endF = Math.min(i.e, i.s + k*L + f);
+  if (r < f || i.s + k*L + f >= i.e) return { phase:'focus', k:k+1, n, rest: endF - m, last: k+1 >= n };
+  return { phase:'pause', k:k+1, n, rest: Math.min(i.e, i.s + (k+1)*L) - m };
+}
 const isWork = i => (i.type==='revision' || i.type==='prog') && i.dur;
 
 /* ============================== stockage ============================== */
@@ -796,21 +829,26 @@ function blockHTML(i, top, h){
   const lines = h < 74 ? 1 : h < 110 ? 2 : 3;
   const ex = i.type==='examen';
   return `<div class="blk tap${ex?' ex':''}${dn(i.id)}" data-id="${esc(i.id)}" data-open style="--c:${col(i.type)};top:${top}px;height:${h-3}px;--lines:${lines}">
-    <div class="bt"><div class="t strike">${ex?'<span class="badge">Examen</span>':''}${esc(i.titre)}</div><div class="m num">${timeTxt(i)} · ${fDur(i.dur)}</div></div>${CHK}</div>`;
+    <div class="bt"><div class="t strike">${ex?'<span class="badge">Examen</span>':i.blanc?'<span class="badge" style="background:var(--c)">Blanc</span>':''}${esc(i.titre)}</div><div class="m num">${timeTxt(i)} · ${fDur(i.dur)}</div></div>${CHK}</div>`;
 }
 function timelineHTML(day){
   const tm = day.timed;
-  let st = 24*60, en = 0;
-  tm.forEach(i => { st = Math.min(st, Math.floor(i.s/60)*60 - 60); en = Math.max(en, Math.ceil(i.e/60)*60 + 60); });
-  if (day.date === NOW.date && NOW.min >= 360) { st = Math.min(st, Math.floor(NOW.min/60)*60); en = Math.max(en, Math.ceil(NOW.min/60)*60); }
-  if (!tm.length) { st = 8*60; en = 22*60; }
-  st = Math.max(6*60, st); en = Math.min(24*60, Math.max(en, st + 4*60));
+  let st = day.wake - 30, en = day.bed != null ? Math.min(1440, day.bed + 45) : 0;
+  tm.filter(i => !i.auto).forEach(i => { st = Math.min(st, Math.floor(i.s/60)*60 - 60); en = Math.max(en, Math.ceil(i.e/60)*60 + 30); });
+  if (day.date === NOW.date && NOW.min >= 300) { st = Math.min(st, Math.floor(NOW.min/60)*60); en = Math.max(en, Math.ceil(NOW.min/60)*60); }
+  st = Math.max(5*60, st); en = Math.min(24*60, Math.max(en, st + 4*60));
   const y = m => (m-st)/60*HOUR;
   let h = '';
   const isT = day.date === NOW.date;
-  for (let m = st; m <= en; m += 60) h += `<div class="hr" style="top:${y(m)}px"><span${isT && Math.abs(m-NOW.min)<16?' style="opacity:0"':''}>${fT(m)}</span></div>`;
+  for (let m = Math.ceil(st/60)*60; m <= en; m += 60) h += `<div class="hr" style="top:${y(m)}px"><span${isT && Math.abs(m-NOW.min)<16?' style="opacity:0"':''}>${fT(m)}</span></div>`;
+  let lastPt = -99, side = 0;
+  const zone = (i, a, b, cls, txt) => `<div class="zone ${cls}${dn(i.id)}" data-id="${esc(i.id)}" data-open style="top:${y(a)+1}px;height:${Math.max(22, y(b)-y(a)-2)}px"><span class="strike"><b class="num">${fT(i.s)}</b> ${txt}</span>${CHK}</div>`;
   tm.forEach(i => {
-    if (i.point) h += `<div class="pt${dn(i.id)}" data-id="${esc(i.id)}" data-open style="--c:${col(i.type)};top:${y(i.s)}px"><div class="pl tap"><span class="tm num">${fT(i.s)}</span><span class="strike">${esc(i.titre)}</span>${CHK}</div></div>`;
+    if (i.auto==='reveil') { h += zone(i, st, i.s, 'morn', 'Réveil'); return; }
+    if (i.auto==='melatonine') { h += zone(i, i.s, day.bed, 'wind', 'Mélatonine, plus d’écrans'); return; }
+    if (i.auto==='coucher') { h += zone(i, i.s, en, 'night', 'Au lit'); return; }
+    if (i.point) { side = y(i.s) - lastPt < 46 ? 1 - side : 0; lastPt = y(i.s); }
+    if (i.point) h += `<div class="pt${dn(i.id)}${side?' alt':''}" data-id="${esc(i.id)}" data-open style="--c:${col(i.type)};top:${y(i.s)}px"><div class="pl tap"><span class="tm num">${fT(i.s)}</span><span class="strike">${esc(i.titre)}</span>${CHK}</div></div>`;
     else h += blockHTML(i, y(i.s)+1, Math.max(44, y(i.e)-y(i.s)));
   });
   if (day.date === NOW.date) h += `<div class="nowline" id="nowline" style="top:0;transform:translateY(${y(Math.min(Math.max(NOW.min,st),en))}px)"><span id="nowtxt">${fT(Math.floor(NOW.min))}</span></div>`;
@@ -830,18 +868,24 @@ function nowState(){
   const cur = day && day.timed.filter(i => !i.point && i.s <= m && m < i.e).pop();
   const nx = nextTimed(NOW.date, m);
   if (cur) return { kind:'block', it:cur, a:cur.s, b:cur.e, titre:cur.titre, type:cur.type, nx };
-  const wake = wakeOf(NOW.date), bed = bedOf(NOW.date), bedPrev = bedOf(addD(NOW.date,-1));
-  if (m < wake) return { kind:'sleep', a: bedPrev-1440, b: wake, titre:'Sommeil', sous:`Lever à ${fT(wake)}`, type:'libre', nx };
-  if (m >= bed) { const w2 = wakeOf(addD(NOW.date,1)); return { kind:'sleep', a: bed, b: w2+1440, titre:'Bonne nuit', sous:`Lever à ${fT(w2)} demain`, type:'libre', nx }; }
+  const wake = wakeOf(NOW.date), bed = bedOf(NOW.date) ?? 1440, bedPrev = bedOf(addD(NOW.date,-1)) ?? 1440;
+  if (m < wake) return { kind:'sleep', a: bedPrev-1440, b: wake, titre:'Sommeil', sous:`Réveil à ${fT(wake)}`, type:'libre', nx };
+  if (m >= bed) { const w2 = wakeOf(addD(NOW.date,1)); return { kind:'sleep', a: bed, b: w2+1440, titre:'Bonne nuit', sous:`Réveil à ${fT(w2)} demain`, type:'libre', nx }; }
+  if (m >= bed - REGLES.melatonine) return { kind:'wind', a: bed - REGLES.melatonine, b: bed, titre:'Plus d’écrans, on se pose', sous:`Au lit à ${fT(bed)}`, type:'libre', nx };
   const prev = day ? day.timed.filter(i => i.e <= m).pop() : null;
   const nxt = day ? day.timed.find(i => i.s > m) : null;
   const a = prev ? prev.e : wake, b = nxt ? nxt.s : bed;
   const note = day && day.notes.find(i => { const r = MOMENTS[i.moment]||MOMENTS.jour; return r[0] <= m && m < r[1]; });
   if (note) return { kind:'note', it:note, a, b, titre:note.titre, type:note.type, nx };
-  const late = m >= toMin(REGLES.ecrans);
-  return { kind:'free', a, b, titre: late ? 'Écrans coupés, on se pose' : 'Temps libre', type:'libre', nx, sous: nxt ? null : `Coucher à ${fT(bed)}` };
+  return { kind:'free', a, b, titre:'Temps libre', type:'libre', nx, sous: nxt ? null : `Au lit à ${fT(bed)}` };
 }
-let nowKey = '';
+let nowKey = '', lastPhase = '';
+function pomoTxt(i){
+  const q = pomo(i, NOW.min); lastPhase = i.id + q.phase + q.k;
+  return q.phase === 'focus'
+    ? `<b>Focus ${q.k} sur ${q.n}</b> · ${q.last ? 'fin du bloc' : 'pause'} dans ${fDur(Math.max(1,Math.ceil(q.rest)))}`
+    : `<b class="pz">Pause</b> · reprise dans ${fDur(Math.max(1,Math.ceil(q.rest)))}`;
+}
 function nowCardHTML(){
   const s = nowState();
   nowKey = `${s.kind}|${s.it?s.it.id:s.titre}|${s.nx?s.nx.it.id:''}`;
@@ -858,12 +902,13 @@ function nowCardHTML(){
   return `<div class="card now${s.it?' tap':''}" ${tag} style="--c:${col(s.type)}">
     <p class="lab"><span class="live"></span>Maintenant</p>
     <div class="now-main"><span class="bar"></span><div><h2 class="now-title">${esc(s.titre)}</h2><div class="now-time num">${range}</div></div></div>
+    ${s.it && s.it.blanc ? '<div class="pomo">Examen blanc : d’une traite, en conditions réelles</div>' : ''}${s.kind==='block' && isPomo(s.it) ? `<div class="pomo" id="pomo">${pomoTxt(s.it)}</div>` : ''}
     <div class="prog"><i id="nowBar" data-scale="${p}"></i></div>
     <div class="now-foot num"><span>Encore <b id="nowRest">${fDur(Math.max(1,Math.ceil(rest)))}</b></span><span id="nowPct">${Math.round(p*100)} %</span></div>
     ${nxt}</div>`;
 }
 function daySummaryHTML(day){
-  const all = day.items.filter(i => !(i.type==='libre' && !i.dur)), dn_ = all.filter(i => done.has(i.id)).length;
+  const all = day.items.filter(i => !i.auto && !(i.type==='libre' && !i.dur)), dn_ = all.filter(i => done.has(i.id)).length;
   const work = day.timed.filter(isWork).reduce((t,i) => t+i.dur, 0);
   const salle = day.items.filter(i => i.type==='salle').length;
   const bits = [];
@@ -881,7 +926,9 @@ function dayHTML(date){
   const top = date === NOW.date ? nowCardHTML() : daySummaryHTML(day);
   const opt = day.opts.length ? `<div class="a-opt"><p class="sec" style="margin-top:8px;display:flex;gap:6px;align-items:center"><svg class="i" style="width:16px;height:16px"><use href="#i-spark"/></svg>Si tu as le temps et la motivation</p><div class="group optgrp">${day.opts.map(o => `<div class="row opt tap${dn(o.id)}" data-id="${esc(o.id)}" data-act="chk">${CHK}<span class="rt strike">${esc(o.titre)}</span></div>`).join('')}</div></div>` : '';
   const bed = bedOf(date), wake = wakeOf(addD(date,1));
-  const bedC = `<div class="a-bed card bed"><svg class="i"><use href="#i-moon"/></svg><div><b class="num">Couché ${hh(fT(bed))}, lever ${hh(fT(wake))}</b><small>Écrans coupés vers ${hh(REGLES.ecrans)}, pas de révision après ${hh(REGLES.finRevision)}.</small></div></div>`;
+  const bedC = bed == null
+    ? `<div class="a-bed card bed"><svg class="i"><use href="#i-moon"/></svg><div><b class="num">Soirée de fête, réveil ${hh(fT(wake))} demain</b><small>Pas d'heure de coucher fixée ce soir.</small></div></div>`
+    : `<div class="a-bed card bed"><svg class="i"><use href="#i-moon"/></svg><div><b class="num">Mélatonine ${hh(fT(bed-REGLES.melatonine))}, au lit ${hh(fT(bed))}</b><small>Réveil ${hh(fT(wake))} demain${DAYS[addD(date,1)]&&DAYS[addD(date,1)].depart?`, départ ${hh(fT(DAYS[addD(date,1)].depart))}`:''}. Plus d'écrans après la mélatonine, pas de révision après ${hh(REGLES.finRevision)}.</small></div></div>`;
   const tlBody = day.timed.length ? `<div class="card tlcard">${tl.html}</div>` : `<div class="card tlcard">${tl.html.split('<div class="tl"')[0]}${emptyHTML('Rien de prévu, profite','Aucun bloc horaire aujourd’hui.').replace('empty card','empty')}</div>`;
   return `<div class="daygrid"><div class="colA"><div class="a-now">${top}</div>${opt}${bedC}</div><div class="a-tl">${tlBody}</div></div>`;
 }
@@ -914,7 +961,7 @@ function updateStats(){
   document.querySelectorAll('[data-bar="wrev"]').forEach(e => e.style.transform = `scaleX(${w.wP?w.wD/w.wP:0})`);
   const day = DAYS[S.day];
   if (day && S.day !== NOW.date) {
-    const all = day.items.filter(i => !(i.type==='libre' && !i.dur)), d = all.filter(i => done.has(i.id)).length;
+    const all = day.items.filter(i => !i.auto && !(i.type==='libre' && !i.dur)), d = all.filter(i => done.has(i.id)).length;
     set('dayDone', `${d} sur ${all.length} fait${d>1?'s':''}`); setRing('day', all.length? d/all.length : 0);
   }
   EXAMENS.forEach((e,k) => { const s = exStats(e); setRing('ex'+k, s.p); set('ex'+k, s.t); set('exc'+k, `${s.d} / ${s.n} blocs`); });
@@ -928,7 +975,7 @@ function weekHTML(mon){
   const cols = days.map(d => {
     const day = DAYS[d], dt = pD(d);
     let g = ''; for (let m = 8*60; m <= en; m += 120) g += `<div class="g" style="top:${y(m)}px"></div>`;
-    const blocks = day ? day.timed.map(i => i.point
+    const blocks = day ? day.timed.filter(i => !i.auto || i.auto==='loisir').map(i => i.point
       ? `<div class="mp${dn(i.id)}" data-id="${esc(i.id)}" data-open style="--c:${col(i.type)};top:${y(i.s)}px"><span>${fT(i.s)} ${esc(i.titre)}</span></div>`
       : `<div class="mb tap${i.type==='examen'?' ex':''}${dn(i.id)}" data-id="${esc(i.id)}" data-open style="--c:${col(i.type)};top:${y(i.s)+1}px;height:${y(i.e)-y(i.s)-2}px"><b>${esc(i.titre)}</b><span class="num">${fT(i.s)}</span><i class="ck"></i></div>`).join('') : '';
     const notes = day ? day.notes.map(i => `<div class="${dn(i.id)}" data-id="${esc(i.id)}" data-open style="--c:${col(i.type)}">${esc(i.titre)}</div>`).join('') : '';
@@ -936,7 +983,7 @@ function weekHTML(mon){
   }).join('');
   const list = days.map(d => {
     const day = DAYS[d];
-    const rows = day ? day.items.map(i => `<div class="wrow tap${i.type==='examen'?' ex':''}${dn(i.id)}" data-id="${esc(i.id)}" data-open style="--c:${col(i.type)}"><span class="bar"></span><span class="tm">${timeTxt(i)}</span><span class="tt">${esc(i.titre)}</span>${CHK}</div>`).join('') : '';
+    const rows = day ? day.items.filter(i => !i.auto || i.auto==='reveil').map(i => `<div class="wrow tap${i.type==='examen'?' ex':''}${dn(i.id)}" data-id="${esc(i.id)}" data-open style="--c:${col(i.type)}"><span class="bar"></span><span class="tm">${timeTxt(i)}</span><span class="tt">${esc(i.titre)}</span>${CHK}</div>`).join('') : '';
     return `<div class="card wday${d===NOW.date?' today':''}"><div class="wday-h tap" data-day="${d}"><span class="d">${longDate(d)}${d===NOW.date?" <span>· aujourd'hui</span>":''}</span><svg class="i"><use href="#i-r"/></svg></div>${rows || '<div class="wempty">Rien de prévu, profite</div>'}</div>`;
   }).join('');
   return `<div class="wcols">${cols}</div><div class="wlist">${list}</div>`;
@@ -986,7 +1033,7 @@ function renderExams(){
       <div class="meta"><span class="cap red">Coef ${e.coef}</span><span class="cap num" data-txt="exc${k}">${s.d} / ${s.n} blocs</span>${e.info?`<span class="cap">${esc(e.info)}</span>`:''}</div>${jal}</div>
       <div class="cnt num" data-cd="${t}">${past ? '<b style="font-size:17px">Passé</b>' : `<b>${cd.big}</b><span>${cd.small}</span>`}</div></div>`;
   }).join('');
-  const rules = `<div class="card rules"><b>Règles fixes.</b> Couché ${hh(REGLES.coucher)}, lever ${hh(REGLES.lever)} en semaine (${hh(REGLES.leverWeekend)} max le week-end). Écrans coupés vers ${hh(REGLES.ecrans)}. Pas de révision après ${hh(REGLES.finRevision)}.</div>`;
+  const rules = `<div class="card rules"><b>Règles fixes.</b> Réveil ${hh(REGLES.reveil)} (${hh(REGLES.reveilWeekend)} le week-end), et toujours 1 h avant de partir, avec 15 min de trajet jusqu'au campus. Mélatonine 30 min avant le coucher, puis plus d'écrans. Au lit ${hh(REGLES.coucher)} (${hh(REGLES.coucherVeilleWeekend)} les veilles de week-end), soit environ 7 h 30 de sommeil. Révisions en pomodoro ${REGLES.pomodoro.join('/')}, examens blancs d'une traite. Pas de révision après ${hh(REGLES.finRevision)}.</div>`;
   const el = $('#exBody'); el.innerHTML = `<div class="fadein">${hero}<div class="exl">${cards}</div>${rules}</div>`;
   tickExams(); grow(el); chrome();
 }
@@ -1098,8 +1145,12 @@ function openSheet(id){
   if (i.dur) rows.push(['Durée', fDur(i.dur)]);
   if (ex) rows.push(['Matière', ex.matiere], ['Coefficient', ex.coef]);
   if (i.opt) rows.push(['Statut', 'Facultatif, sans pression']);
+  if (i.blanc) rows.push(['Méthode', "D'une traite, conditions réelles"]);
+  else if (isPomo(i)) rows.push(['Méthode', `Pomodoro ${REGLES.pomodoro.join('/')}, ${pomo(i, i.s).n} focus`]);
+  if (i.auto==='reveil' && i.depart != null) rows.push(['Départ', `${fT(i.depart)}, ${i.camp}`]);
+  if (i.auto==='melatonine') rows.push(['Ensuite', "Plus d'écrans, au lit 30 min après"]);
   $('#sheetBody').innerHTML = `<div class="${dn(id).trim()}" data-id="${esc(id)}" style="--c:${ty.c}">
-    <div class="sh-type"><i></i>${i.opt ? 'Si tu as le temps' : ty.nom}</div>
+    <div class="sh-type"><i></i>${i.opt ? 'Si tu as le temps' : i.blanc ? 'Examen blanc' : i.auto==='loisir' ? 'Temps pour moi' : i.auto ? 'Sommeil' : ty.nom}</div>
     <h2 class="sh-title">${esc(i.titre)}</h2>
     <div class="sh-grp">${rows.map(r => `<div class="sh-row"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('')}</div>
     <button class="bigbtn" data-act="chk" style="--c:#fff">${CHK.replace('data-act="chk"','')}<span class="l1">Marquer comme fait</span><span class="l2">Fait</span></button>
@@ -1161,6 +1212,7 @@ function tick(){
   if (key !== nowKey) { box.innerHTML = nowCardHTML(); grow(box); }
   const p = Math.min(1, Math.max(0, (NOW.min - s.a)/(s.b - s.a)));
   const bar = $('#nowBar'); if (bar) bar.style.transform = `scaleX(${p})`;
+  const po = $('#pomo'); if (po && s.it) { const prevP = lastPhase; po.innerHTML = pomoTxt(s.it); if (prevP && prevP !== lastPhase) haptic(); }
   const r = $('#nowRest'); if (r) r.textContent = fDur(Math.max(1, Math.ceil(s.b - NOW.min)));
   const pc = $('#nowPct'); if (pc) pc.textContent = `${Math.round(p*100)} %`;
   if (s.nx && s.nx.k===0) { const w = $('#nxWhen'); const d = s.nx.it.s - NOW.min; if (w) w.textContent = d < 1 ? 'maintenant' : `dans ${fDur(d)}`; }
