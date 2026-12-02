@@ -1889,10 +1889,15 @@ function setCfg(el){
   hSet('g', k, k === 'start' || k === 'target' ? Math.round(v*10)/10 : Math.round(v));
   renderSante(); toast('Objectif enregistré');
 }
-function hExport(){
-  const txt = JSON.stringify({ app:'planning-revisions-sante', v:1, exporte: new Date().toISOString(), data: H });
+async function hExport(){
+  const txt = JSON.stringify({ app:'planning-revisions-sante', v:1, exporte: new Date().toISOString(), data: H }), name = `sante-${NOW.date}.json`;
+  /* dans Claude, la page n'a pas le droit de télécharger elle-même : elle passe par la capacité « downloads » */
+  if (window.claude && typeof window.claude.use === 'function') {
+    let dl = null; try { dl = await window.claude.use('downloads'); } catch(e) {}
+    if (dl) { try { await dl.save({ filename: name, data: txt }); toast('Fichier santé exporté'); } catch(e) { if (!e || e.code !== 'declined') toast('Export impossible ici'); } return; }
+  }
   try {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type:'application/json' })); a.download = `sante-${NOW.date}.json`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type:'application/json' })); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
     toast('Fichier santé exporté');
   } catch(e) { toast('Export impossible ici'); }
