@@ -6,6 +6,11 @@ Webapp personnelle de planning de révisions (1er décembre 2026 – 22 janvier 
 - Vues : Aujourd'hui (Maintenant / Ensuite, timeline), Semaine, Examens (comptes à rebours).
 - Les blocs cochés sont stockés dans `localStorage` du navigateur, par appareil. Une coche est liée à la date, au créneau et au type du bloc : renommer un bloc garde sa coche. Onglet Examens, tout en bas : copier / coller la progression d'un appareil à l'autre.
 - Carte « À rattraper » : blocs de travail passés et pas cochés (ignorés une fois l'examen concerné passé).
+- Reporter un bloc : dans sa fiche, « Prochain créneau libre » (même durée, avant l'examen de la matière, hors repas et jours d'examen) ou un jour et une heure au choix ; « Remettre à sa place » annule. Les reports sont synchronisés comme les coches.
+- Bilan du soir : 1 h avant la mélatonine, ce qui est fait, ce qui reste (avec « Reporter » / « Tout reporter ») et le début de demain.
+- Mode focus : minuteur plein écran sombre pendant un bloc de travail, écran gardé allumé ; son à chaque changement de phase (bouton « Son »).
+- Taille du texte : suit le réglage iOS (Réglages > Luminosité et affichage > Taille du texte).
+- Version GitHub Pages : `manifest.webmanifest`, `sw.js` et les icônes permettent l'icône d'écran d'accueil et l'ouverture hors ligne.
 - Pomodoro 50/10 à la seconde, « Relancer un focus » si tu commences en retard, option « Écran allumé » pendant les blocs de travail.
 - Les couleurs des types de blocs sont des variables CSS (`--t-cours`, `--t-salle`…), une valeur par thème.
 - Réveil, mélatonine, coucher et créneau loisirs sont calculés depuis `REGLES` (réveil 7h, 1 h avant de partir, 15 min de trajet).
