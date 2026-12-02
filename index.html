@@ -503,7 +503,21 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .mform #mN{grid-column:1/-1}
 .ckl{display:flex;align-items:center;gap:8px;font-size:0.8824rem;color:var(--ink2);min-height:44px}
 .ckl input{width:20px;height:20px;accent-color:var(--accent);margin:0}
-@media (hover:hover){.hrow .tx:hover{color:var(--accent)}.xbtn:hover{color:var(--red)}}
+.trk .tx{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:6px 0}
+.trk .tx small{font-size:0.7647rem;color:var(--ink2)}
+.trk .chk{margin-right:-2px}
+.kv div small{display:block;font-size:0.7059rem;color:var(--ink2);margin-top:2px;line-height:1.3}
+.wkv{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:744px){.wkv{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.wt{margin:14px -8px -6px}
+.wth,.wtr{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr .8fr .8fr;gap:4px;align-items:center;width:100%;min-height:40px;padding:0 8px;font-size:0.8824rem;text-align:right;border-radius:10px}
+.wth span:first-child,.wtr span:first-child{text-align:left}
+.wth span:nth-child(n+5),.wtr span:nth-child(n+5){text-align:center}
+.wth{min-height:28px;font-size:0.7059rem;color:var(--ink2);font-weight:600}
+.wtr.sel{background:var(--fill)}
+.wtr.fut{color:var(--ink3);cursor:default}
+.mu{color:var(--ink3)}
+@media (hover:hover){.wtr:not(.fut):hover{background:var(--fill)}.hrow .tx:hover{color:var(--accent)}.xbtn:hover{color:var(--red)}}
 
 .fadein{animation:fadein .35s var(--spring) both}
 @keyframes fadein{from{opacity:0;transform:translateY(8px)}}
@@ -1680,7 +1694,7 @@ function weightHTML(ws){
   const d = S.hday, v = hGet('w', d), isT = d === NOW.date, last = ws.length ? ws[ws.length-1] : null;
   const st = cfg('start'), tg = cfg('target'), a7 = last ? avgAt(ws, last[0]) : null, pace = paceOf(ws);
   const head = v != null
-    ? `<p class="wbig num">${f1(v)} <small>kg</small></p><p class="hint">${isT ? 'Pesée d’aujourd’hui' : `Pesée du ${shortDate(d).toLowerCase()}`}. Tu peux la corriger ci-dessous.</p>`
+    ? `<p class="wbig num">${f1(v)} <small>kg</small></p><p class="hint">${isT ? 'Pesée d’aujourd’hui' : `Pesée du ${shortDate(d).toLowerCase().replace(/\.$/, '')}`}. Tu peux la corriger ci-dessous.</p>`
     : `<p class="wbig num no">— <small>kg</small></p><p class="hint">${isT ? 'Pas encore de pesée aujourd’hui. Le matin à jeun, c’est le plus régulier.' : 'Pas de pesée ce jour-là. Tu peux l’ajouter.'}</p>`;
   const form = `<form class="frow" data-form="w"><input class="fld num" id="wIn" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="${f1(v != null ? v : last ? last[1] : st)}" value="${v != null ? f1(v) : ''}" aria-label="Poids en kg"><button class="pbtn" type="submit">${v != null ? 'Modifier' : 'Enregistrer'}</button></form>`;
   const kv = last ? `<div class="kv num"><div><span>Moyenne 7 j</span><b>${f1(a7)} kg</b></div><div><span>Depuis le départ</span><b>${sgn(a7 - st)} kg</b></div><div><span>Rythme / sem.</span><b>${pace == null ? '–' : `${sgn(pace)} kg`}</b></div></div>` : '';
@@ -1789,6 +1803,40 @@ function foodHTML(){
     ${list ? `<div class="hl">${list}</div>` : ''}</div>`;
 }
 
+/* --- suivi : créatine (H.c[date] = [1/0, t]) et séances de salle, qui sont les blocs « salle » du planning (même coche) --- */
+function trackHTML(){
+  const d = S.hday, c = hGet('c', d) === 1, day = DAYS[d], gym = day ? day.items.filter(i => i.type === 'salle') : [];
+  const crea = `<div class="hrow trk${c ? ' done' : ''}" style="--c:var(--green);--k:var(--onc)"><button class="tx" data-act="crea"><span>Créatine prise</span></button><button type="button" class="chk" data-act="crea" aria-pressed="${c}" aria-label="Créatine prise">${CHK_SVG}</button></div>`;
+  const rows = gym.map(i => `<div class="hrow trk${dn(i.id)}" data-id="${esc(i.id)}" style="${sty(i.type)}"><button class="tx" data-open data-id="${esc(i.id)}"><span class="strike">${esc(i.titre)}</span><small class="num">${timeTxt(i)}</small></button>${chk(i)}</div>`).join('');
+  return `<div class="card"><h2>Suivi du jour</h2><p class="hint">${gym.length ? 'La séance de salle est la même coche que dans le planning.' : day ? 'Pas de salle prévue ce jour-là.' : 'Jour hors du planning : pas de séance prévue.'}</p>
+    <div class="hl">${crea}${rows}</div></div>`;
+}
+function weekSanteHTML(){
+  const mon = monday(S.hday), days = weekDates(mon), prev = weekDates(addD(mon,-7));
+  const wAvg = ds => mean(ds.map(d => hGet('w', d)).filter(v => typeof v === 'number'));
+  const wa = wAvg(days), wp = wAvg(prev);
+  const fd = days.map(dayFood).filter(f => f.n), ka = mean(fd.map(f => f.k)), pa = mean(fd.map(f => f.p));
+  const sp = statsOf(days), past = days.filter(d => d <= NOW.date), cr = past.filter(d => hGet('c', d) === 1).length;
+  const t = (lab, v, sub) => `<div><span>${lab}</span><b>${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const tiles = t('Poids moyen', wa != null ? `${f1(wa)} kg` : '–', wa != null && wp != null ? `${sgn(wa - wp)} kg sur 7 jours` : wa != null ? '' : 'aucune pesée')
+    + t('Calories / jour', ka != null ? fN(ka) : '–', fd.length ? `${plural(fd.length, 'jour')} noté${fd.length > 1 ? 's' : ''} · objectif ${fN(cfg('kcal'))}` : 'aucun repas noté')
+    + t('Protéines / jour', pa != null ? `${fN(pa)} g` : '–', fd.length ? `objectif ${fN(cfg('prot'))} g` : '')
+    + t('Séances', `${sp.sD} sur ${sp.sP}`, sp.sP ? 'push, pull, legs, full body' : 'aucune prévue')
+    + t('Créatine', `${cr} sur ${past.length}`, past.length ? 'jours jusqu’ici' : 'semaine à venir');
+  const cell = v => v == null ? '<span class="mu">–</span>' : v;
+  const rows = days.map(d => {
+    const w = hGet('w', d), f = dayFood(d), gym = DAYS[d] ? DAYS[d].items.filter(i => i.type === 'salle') : [];
+    const g = !gym.length ? '' : gym.every(i => done.has(i.id)) ? '<span class="gd" aria-label="séance faite">✓</span>' : `<span class="mu" aria-label="séance pas cochée">${d < NOW.date ? '✕' : '○'}</span>`;
+    const c = hGet('c', d) === 1 ? '<span class="gd" aria-label="créatine prise">✓</span>' : '';
+    const dt = pD(d);
+    return `<button class="wtr${d === S.hday ? ' sel' : ''}${d > NOW.date ? ' fut' : ''}" data-act="hday" data-d="${d}"${d > NOW.date ? ' disabled' : ''}><span>${cap(JOURS[dt.getUTCDay()].slice(0,3))}. ${dt.getUTCDate()}</span><span>${cell(typeof w === 'number' ? f1(w) : null)}</span><span>${cell(f.n ? fN(f.k) : null)}</span><span>${cell(f.n ? fN(f.p) : null)}</span><span>${g}</span><span>${c}</span></button>`;
+  }).join('');
+  const a = pD(mon);
+  return `<div class="card wide"><h2>Semaine du ${a.getUTCDate()} ${MOIS[a.getUTCMonth()]}</h2>
+    <div class="kv wkv num">${tiles}</div>
+    <div class="wt num" role="table" aria-label="Détail de la semaine"><div class="wth" role="row"><span>Jour</span><span>Poids</span><span>kcal</span><span>Prot.</span><span>Salle</span><span>Créa.</span></div>${rows}</div></div>`;
+}
+
 function settingsHTML(keys){
   const lab = { start:'Poids de départ (kg)', target:'Poids cible (kg)', kcal:'Calories par jour (kcal)', prot:'Protéines par jour (g)' };
   return `<div class="card"><h2>Objectifs</h2><p class="hint">Modifiables à tout moment, synchronisés sur tes appareils.</p><div class="setg">${keys.map(k => `<label>${lab[k]}<input class="fld num" data-set="${k}" inputmode="decimal" autocomplete="off" value="${k === 'start' || k === 'target' ? f1(cfg(k)) : fN(cfg(k))}"></label>`).join('')}</div></div>`;
@@ -1802,7 +1850,7 @@ function renderSante(){
   const d = S.hday, sub = $('#hSub');
   sub.textContent = d === NOW.date ? `Aujourd'hui · ${longDate(d)}` : `${relLabel(d)} · ${longDate(d)}`; sub.classList.toggle('red', d === NOW.date);
   const ws = weights();
-  $('#saBody').innerHTML = `<div class="sa fadein">${weightHTML(ws)}${foodHTML()}${chartCardHTML()}${settingsHTML(['start','target','kcal','prot'])}${dataHTML()}</div>`;
+  $('#saBody').innerHTML = `<div class="sa fadein">${weightHTML(ws)}${foodHTML()}${trackHTML()}${chartCardHTML()}${weekSanteHTML()}${settingsHTML(['start','target','kcal','prot'])}${dataHTML()}</div>`;
   drawChart(); grow($('#saBody')); chrome();
 }
 /* données reçues d'un autre appareil : on redessine sauf si une saisie est en cours */
@@ -1957,6 +2005,7 @@ function toggle(id){
   if (on) haptic();
   paintDone(id, on);
   updateStats();
+  if (S.tab === 'sante') setTimeout(hRefresh, 450);   // la vue hebdo compte les séances
 }
 function paintDone(id, on){
   document.querySelectorAll('[data-id]').forEach(el => {
@@ -2238,6 +2287,7 @@ const ACTS = {
   hday(el){ goHday(el.dataset.d); },
   'w-del'(el){ hSet('w', el.dataset.d, null); renderSante(); toast('Pesée supprimée'); },
   'h-export': hExport,
+  crea(){ const on = hGet('c', S.hday) !== 1; hSet('c', S.hday, on ? 1 : 0); if (on) haptic(); renderSante(); if (on) toast('Créatine notée'); },
   'fav-add'(el){ const f = hGet('f', el.dataset.f); if (!okFood(f)) return; addMeal(f); renderSante(); toast(`${f.n} ajouté · ${fN(f.k)} kcal`); },
   'fav-edit'(){ favEdit = !favEdit; renderSante(); },
   'fav-del'(el){ const f = hGet('f', el.dataset.f); hSet('f', el.dataset.f, null); if (!favs().length) favEdit = false; renderSante(); if (f) toast(`Favori « ${f.n} » supprimé`); },
