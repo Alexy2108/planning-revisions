@@ -1,6 +1,6 @@
 /* Hors ligne : la page vient du réseau quand il répond (donc toujours à jour),
    sinon de la dernière copie gardée sur l'appareil. GitHub (synchro) n'est jamais mis en cache. */
-const CACHE = 'planning-revisions-v2';
+const CACHE = 'planning-revisions-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

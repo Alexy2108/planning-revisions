@@ -1,0 +1,329 @@
+{
+ "v": 1,
+ "quotes": [
+  {
+   "t": "You weren't born to be average."
+  },
+  {
+   "t": "Yesterday you said tomorrow."
+  },
+  {
+   "t": "Study for who you want to become."
+  },
+  {
+   "t": "Do it.",
+   "s": "because they said you can't."
+  },
+  {
+   "t": "Stop wishing, start doing."
+  },
+  {
+   "t": "No pain. No gain."
+  },
+  {
+   "t": "You didn't wake up to be average."
+  },
+  {
+   "t": "Comfort has killed more dreams than failure ever did.",
+   "s": "remember that tonight."
+  },
+  {
+   "t": "You're not burnt out. You haven't even started.",
+   "s": "Welcome. I'm bullying you to success."
+  },
+  {
+   "t": "Your maximum is someone's minimum."
+  },
+  {
+   "t": "Study until you are excited for the exam."
+  },
+  {
+   "t": "To be a star, you must burn."
+  },
+  {
+   "t": "You weren't born to accept limits. You were born to surpass them."
+  },
+  {
+   "t": "Imagine losing your dream because you couldn't put your phone down."
+  },
+  {
+   "t": "Studying now is better than leaving the exam room wishing you studied more."
+  },
+  {
+   "t": "Open the first page of the exam knowing you're gonna cook."
+  },
+  {
+   "t": "Discipline is choosing what you want most over what you want now."
+  },
+  {
+   "t": "Nobody is coming to save you.",
+   "s": "Open the book."
+  },
+  {
+   "t": "Your future self is watching you right now."
+  },
+  {
+   "t": "Hard now. Easy later."
+  },
+  {
+   "t": "Easy now. Hard later.",
+   "s": "choose."
+  },
+  {
+   "t": "The exam doesn't care how you feel today."
+  },
+  {
+   "t": "Be the reason the curve exists."
+  },
+  {
+   "t": "Lock in."
+  },
+  {
+   "t": "While you rest, someone else is studying."
+  },
+  {
+   "t": "You said you wanted it. Prove it."
+  },
+  {
+   "t": "Dreams don't work unless you do."
+  },
+  {
+   "t": "Don't stop when you're tired. Stop when you're done."
+  },
+  {
+   "t": "One more page."
+  },
+  {
+   "t": "Motivation is temporary. Discipline is forever."
+  },
+  {
+   "t": "You're one study session away from a better mood."
+  },
+  {
+   "t": "Scroll less. Study more."
+  },
+  {
+   "t": "Make them ask how you did it."
+  },
+  {
+   "t": "Suffer the pain of discipline or suffer the pain of regret."
+  },
+  {
+   "t": "The version of you that passes is already studying."
+  },
+  {
+   "t": "Average is a choice.",
+   "s": "don't choose it."
+  },
+  {
+   "t": "You can rest after the exam."
+  },
+  {
+   "t": "Grind in silence. Let the grades make the noise."
+  },
+  {
+   "t": "Small steps every day."
+  },
+  {
+   "t": "Do it tired. Do it bored. Just do it."
+  },
+  {
+   "t": "You will thank yourself in January."
+  },
+  {
+   "t": "Prove yourself right."
+  },
+  {
+   "t": "Excuses don't pass exams."
+  },
+  {
+   "t": "Focus on the goal, not the obstacle."
+  },
+  {
+   "t": "It's not about having time. It's about making time."
+  },
+  {
+   "t": "Don't wish for it. Work for it."
+  },
+  {
+   "t": "Success is rented, and the rent is due every day."
+  },
+  {
+   "t": "Become someone you would be proud of."
+  },
+  {
+   "t": "Your only competition is who you were yesterday."
+  },
+  {
+   "t": "It always seems impossible until it's done."
+  },
+  {
+   "t": "Stay hungry."
+  },
+  {
+   "t": "Be obsessed or be average."
+  },
+  {
+   "t": "You don't need more time. You need more focus."
+  },
+  {
+   "t": "Work like you're behind."
+  },
+  {
+   "t": "The pain you feel today is the strength you feel tomorrow."
+  },
+  {
+   "t": "Study like your dream depends on it.",
+   "s": "because it does."
+  },
+  {
+   "t": "Results take time. Start now."
+  },
+  {
+   "t": "Wake up. Lock in. Repeat."
+  },
+  {
+   "t": "You owe it to yourself."
+  },
+  {
+   "t": "Built different? Prove it at the exam."
+  },
+  {
+   "t": "Tu n'es pas né pour être moyen."
+  },
+  {
+   "t": "Hier tu as dit demain."
+  },
+  {
+   "t": "Révise pour la personne que tu veux devenir."
+  },
+  {
+   "t": "Fais-le.",
+   "s": "parce qu'ils ont dit que tu n'y arriverais pas."
+  },
+  {
+   "t": "Arrête de rêver. Commence à faire."
+  },
+  {
+   "t": "Le confort a tué plus de rêves que l'échec."
+  },
+  {
+   "t": "Tu n'es pas épuisé. Tu n'as même pas commencé.",
+   "s": "Bienvenue. Je te pousse vers la réussite."
+  },
+  {
+   "t": "Personne ne viendra le faire à ta place."
+  },
+  {
+   "t": "Ton futur toi te regarde."
+  },
+  {
+   "t": "Dur maintenant. Facile après."
+  },
+  {
+   "t": "La discipline, c'est choisir ce que tu veux le plus plutôt que ce que tu veux maintenant."
+  },
+  {
+   "t": "L'examen se fiche de ton humeur."
+  },
+  {
+   "t": "Encore une page."
+  },
+  {
+   "t": "Pose ce téléphone.",
+   "s": "ton rêve t'attend."
+  },
+  {
+   "t": "Tu te reposeras après l'examen."
+  },
+  {
+   "t": "Travaille en silence. Laisse les notes faire le bruit."
+  },
+  {
+   "t": "Pas d'excuses. Que des résultats."
+  },
+  {
+   "t": "Le seul échec, c'est de ne pas essayer."
+  },
+  {
+   "t": "Fatigué ? Fais-le fatigué."
+  },
+  {
+   "t": "Tu voulais ça. Alors prouve-le."
+  },
+  {
+   "t": "Ce que tu fais aujourd'hui décide de janvier."
+  },
+  {
+   "t": "Petit à petit, mais tous les jours."
+  },
+  {
+   "t": "La motivation passe. La discipline reste."
+  },
+  {
+   "t": "Rends-les curieux de savoir comment tu as fait."
+  },
+  {
+   "t": "La douleur de la discipline ou la douleur du regret."
+  },
+  {
+   "t": "Un bloc de plus."
+  },
+  {
+   "t": "Tu n'as pas besoin de plus de temps. Tu as besoin de plus de focus."
+  },
+  {
+   "t": "Ton seul adversaire, c'est toi d'hier."
+  },
+  {
+   "t": "Ça paraît impossible jusqu'à ce que ce soit fait."
+  },
+  {
+   "t": "Sois obsédé ou sois moyen."
+  },
+  {
+   "t": "Le talent ne suffit pas. Le travail, si."
+  },
+  {
+   "t": "Assieds-toi. Ouvre le cours. Commence."
+  },
+  {
+   "t": "Ferme TikTok.",
+   "s": "ouvre le cours."
+  },
+  {
+   "t": "Tu seras fier de toi en janvier."
+  },
+  {
+   "t": "On ne regrette jamais une séance de révision."
+  },
+  {
+   "t": "Pas de raccourci vers un endroit qui en vaut la peine."
+  },
+  {
+   "t": "Les rêves ne marchent que si tu travailles."
+  },
+  {
+   "t": "Sors de l'examen sans aucun regret."
+  },
+  {
+   "t": "Le moi de demain me remerciera."
+  },
+  {
+   "t": "Concentre-toi."
+  },
+  {
+   "t": "Pendant que tu hésites, quelqu'un d'autre révise."
+  },
+  {
+   "t": "Commence maintenant. Pas lundi."
+  },
+  {
+   "t": "Fais ce que les autres ne veulent pas faire.",
+   "s": "et tu auras ce qu'ils n'auront pas."
+  },
+  {
+   "t": "Tu es plus fort que tes excuses."
+  }
+ ]
+}
