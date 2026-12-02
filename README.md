@@ -11,6 +11,8 @@ Webapp personnelle de planning de révisions (1er décembre 2026 – 22 janvier 
 - Mode focus : minuteur plein écran sombre pendant un bloc de travail, écran gardé allumé ; son à chaque changement de phase (bouton « Son »).
 - Taille du texte : suit le réglage iOS (Réglages > Luminosité et affichage > Taille du texte).
 - Version GitHub Pages : `manifest.webmanifest`, `sw.js` et les icônes permettent l'icône d'écran d'accueil et l'ouverture hors ligne.
+- Mot de motivation à l'ouverture (au plus une fois toutes les 3 h) : prochain examen, bilan d'hier, travail restant, un conseil.
+- Notifications push (version GitHub Pages ajoutée à l'écran d'accueil, iOS 16.4+, synchro Gist activée) : onglet Examens > Notifications. L'app écrit la clé d'envoi, les abonnements et les rappels des 7 prochains jours dans le Gist (`planning-revisions-push.json`) ; l'action `.github/workflows/notifications.yml` passe toutes les 5 min et envoie ce qui arrive à échéance. Secret du repo à créer une fois : `GIST_TOKEN` (le jeton « Gists : Read and write »).
 - Pomodoro 50/10 à la seconde, « Relancer un focus » si tu commences en retard, option « Écran allumé » pendant les blocs de travail.
 - Les couleurs des types de blocs sont des variables CSS (`--t-cours`, `--t-salle`…), une valeur par thème.
 - Réveil, mélatonine, coucher et créneau loisirs sont calculés depuis `REGLES` (réveil 7h, 1 h avant de partir, 15 min de trajet).
