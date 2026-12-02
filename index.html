@@ -409,12 +409,41 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .eve-tm b{display:block;font-size:0.9412rem;font-weight:600}
 .eve-tm small{display:block;font-size:0.7647rem;color:var(--ink2);margin-top:2px}
 
-/* mot de motivation */
-.motiv{padding:16px 44px 16px 20px;background:linear-gradient(135deg,color-mix(in srgb,var(--t-revision) 16%,var(--card)),var(--card))}
-.motiv b{display:block;font-size:1.1765rem;font-weight:700;margin-bottom:4px}
-.motiv p{margin:2px 0 0;font-size:0.8824rem;color:var(--ink)}
-.motiv .mo-tip{margin-top:8px;color:var(--ink2)}
-.mo-x{position:absolute;top:4px;right:4px;width:40px;height:40px;display:grid;place-items:center;font-size:1.2941rem;color:var(--ink2);border-radius:20px}
+/* citation plein écran à l'ouverture (style « study motivation ») */
+.quote{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;padding:calc(var(--sat) + 28px) max(26px,var(--sar)) calc(var(--sab) + 22px) max(26px,var(--sal));opacity:0;transition:opacity .3s;cursor:pointer;-webkit-user-select:none;user-select:none;overflow:hidden}
+.quote.on{opacity:1}
+.quote[hidden]{display:none}
+.qt-box{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.qt-t{margin:0;width:100%;max-width:640px;text-align:center;overflow-wrap:normal;hyphens:manual}
+.qt-s{display:block;margin-top:.9em;font-size:max(15px,.34em);line-height:1.25}
+.qt-f{margin:0;text-align:center;font:600 0.8235rem/1.35 -apple-system,system-ui,sans-serif;opacity:.6;min-height:1.35em}
+.qt-h{margin:6px 0 0;text-align:center;font:500 0.7059rem -apple-system,system-ui,sans-serif;opacity:0;transition:opacity .6s .9s}
+.quote.on .qt-h{opacity:.4}
+.qt-in{animation:qtin .7s var(--spring) both}
+@keyframes qtin{from{opacity:0;transform:scale(.94)}}
+.q-paper{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.55),transparent 55%),repeating-radial-gradient(circle at 17% 33%,rgba(0,0,0,.018) 0 1px,transparent 1px 3px),#E4E1DA;color:#111}
+.q-paper .qt-t{font-family:"New York",ui-serif,Georgia,serif;font-weight:500;line-height:1.32;letter-spacing:-.01em}
+.q-paper .qt-t mark{background:#D7E35A;color:inherit;padding:0 .12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.q-white{background:#fff;color:#000}
+.q-white .qt-t{font-family:-apple-system,system-ui,"Helvetica Neue",sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.045em}
+.q-mist{background:radial-gradient(ellipse at 50% 45%,#fff 0,#E9E9E9 40%,#A9A9A9 100%);color:#111}
+.q-mist .qt-t{font-family:"Helvetica Neue",-apple-system,system-ui,sans-serif;font-weight:400;line-height:1.12;letter-spacing:-.02em}
+.q-shout{background:radial-gradient(ellipse at 50% 50%,#D9D9D9,#8E8E8E);color:#0b0b0b}
+.q-shout .qt-t{font-family:"Arial Black","Helvetica Neue",-apple-system,sans-serif;font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:.01em;filter:blur(.35px);text-shadow:0 0 6px rgba(0,0,0,.35);transform:perspective(500px) rotateY(-9deg)}
+.q-glow{background:radial-gradient(ellipse at 50% 50%,#2a2a2a,#000 70%);color:#fff}
+.q-glow .qt-t{font-family:-apple-system,system-ui,sans-serif;font-weight:900;line-height:.98;letter-spacing:-.03em;text-shadow:0 0 22px rgba(255,255,255,.55),0 0 4px rgba(255,255,255,.8)}
+.q-glow .qt-s{font-weight:700;letter-spacing:-.02em;color:#ddd}
+.q-tall{background:#000;color:#fff}
+.q-tall .qt-t{font-family:"AvenirNextCondensed-DemiBold","HelveticaNeue-CondensedBold","Arial Narrow",sans-serif;font-stretch:condensed;font-weight:600;line-height:1.05;transform:scaleY(1.3)}
+.q-bully{background:radial-gradient(ellipse at 50% 30%,#3a332d,#0c0b0a 75%);color:#fff}
+.q-bully .qt-t{font-family:-apple-system,system-ui,sans-serif;font-weight:600;line-height:1.25;text-shadow:0 1px 3px #000}
+.q-bully .qt-s{color:#FF453A;font-weight:700}
+.q-caps{background:#000;color:#fff}
+.q-caps .qt-t{font-family:"Arial Black",-apple-system,system-ui,sans-serif;font-weight:900;text-transform:uppercase;line-height:1.12;letter-spacing:.03em}
+.q-gold{background:radial-gradient(ellipse at 50% 60%,#2b2a26,#0d0d0c 75%);color:#FFD60A}
+.q-gold .qt-t{font-family:-apple-system,system-ui,sans-serif;font-weight:800;line-height:1.15;letter-spacing:-.01em;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.q-gold .qt-s,.q-caps .qt-s,.q-tall .qt-s{color:#bbb;font-weight:600}
+@media (prefers-reduced-motion:reduce){.qt-in{animation:fadeonly .2s both}.quote{transition:none}}
 
 /* reporter, dans la feuille */
 .sh-sec{font-size:0.7647rem;color:var(--ink2);margin:28px 16px 8px}
@@ -585,6 +614,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" inert><div class="grab"></div><div id="sheetBody"></div></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="quote" id="quote" role="dialog" aria-modal="true" aria-label="Citation" data-act="quote-x" hidden inert><div class="qt-box"><p class="qt-t" id="qtT"></p></div><p class="qt-f" id="qtF"></p><p class="qt-h">Touche pour continuer</p></div>
 <div class="focus" id="focus" role="dialog" aria-modal="true" aria-label="Mode focus" hidden inert>
   <div class="fo-top"><button class="fo-snd" id="foSound" data-act="sound" aria-pressed="true">Son</button></div>
   <div class="fo-body" id="foBody"></div>
@@ -1081,7 +1111,7 @@ try { stamps = JSON.parse(localStorage.getItem(KEYTS) || '{}') || {}; } catch(e)
 const mark = (id, on) => { stamps[id] = [on ? 1 : 0, Date.now()]; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done])); localStorage.setItem(KEYTS, JSON.stringify(stamps)); } catch(e) { if (!saveWarned) { saveWarned = true; toast('Progression non enregistrée sur cet appareil'); } } };
 let ui = {}; try { ui = JSON.parse(localStorage.getItem(KEYUI) || '{}') || {}; } catch(e) { ui = {}; }
-const saveUi = () => { try { localStorage.setItem(KEYUI, JSON.stringify({ tab:S.tab, ts:Date.now(), pomo:ui.pomo, wake:!!ui.wake, sound:ui.sound !== false, motivT:ui.motivT || 0 })); } catch(e) {} };
+const saveUi = () => { try { localStorage.setItem(KEYUI, JSON.stringify({ tab:S.tab, ts:Date.now(), pomo:ui.pomo, wake:!!ui.wake, sound:ui.sound !== false, quote:ui.quote !== false })); } catch(e) {} };
 
 function resolveId(id){
   if (ITEMS[id]) return id;
@@ -1330,42 +1360,171 @@ function daySummaryHTML(day){
   const p = all.length ? dn_/all.length : 0;
   return `<div class="card dsum"><div class="txt"><div class="big num" data-txt="dayDone">${dn_} sur ${all.length} fait${dn_>1?'s':''}</div><p>${bits.length ? cap(bits.join(', ')) : 'Journée tranquille'}</p></div>${ring(p, 56, 7, 'var(--accent)', 'day')}</div>`;
 }
-/* mot de motivation : à l'ouverture, au plus une fois toutes les 3 h ; des faits du planning + un conseil */
-const CONSEILS = [
-  'Commence par 5 minutes : le plus dur, c’est de s’asseoir.',
-  'Téléphone dans une autre pièce pendant le focus : ça change tout.',
-  'Refais un exercice sans regarder le corrigé : c’est là qu’on apprend.',
-  'Une erreur trouvée aujourd’hui, c’est un point gagné à l’examen.',
-  'Explique la notion à voix haute comme à un ami : si ça bloque, tu sais quoi revoir.',
-  'Pas besoin d’être motivé pour commencer. La motivation vient en faisant.',
-  'Bois de l’eau, ouvre la fenêtre, et c’est parti pour un focus.',
-  'Un bloc fait à moitié vaut mieux qu’un bloc pas commencé.',
-  'Les examens blancs en conditions réelles, c’est ce qui paie le plus.',
-  'Dormir 7 h 30, c’est aussi réviser : la mémoire se fixe la nuit.',
-  'Après la salle, le cerveau est bien réveillé : profite du bloc suivant.',
-  'Tu n’as pas à tout faire aujourd’hui, juste le prochain bloc.',
-];
-function motivHTML(){
-  if (Date.now() - (ui.motivT || 0) < 3*3600e3) return '';
-  const day = DAYS[NOW.date]; if (!day) return '';
-  ui.motivT = Date.now(); saveUi();
-  const h = Math.floor(NOW.min/60), hello = h < 5 ? 'Encore debout' : h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir';
-  const bits = [];
+/* citation plein écran : une à chaque ouverture (et au retour après 15 min), jamais deux fois la même avant d'avoir tout vu.
+   « texte|sous-ligne ». La même liste sert au widget (quotes.json, généré par tools/quotes.mjs) */
+/* QUOTES:start */
+const QUOTES = ["You weren't born to be average.",
+  "Yesterday you said tomorrow.",
+  "Study for who you want to become.",
+  "Do it.|because they said you can't.",
+  "Stop wishing, start doing.",
+  "No pain. No gain.",
+  "You didn't wake up to be average.",
+  "Comfort has killed more dreams than failure ever did.|remember that tonight.",
+  "You're not burnt out. You haven't even started.|Welcome. I'm bullying you to success.",
+  "Your maximum is someone's minimum.",
+  "Study until you are excited for the exam.",
+  "To be a star, you must burn.",
+  "You weren't born to accept limits. You were born to surpass them.",
+  "Imagine losing your dream because you couldn't put your phone down.",
+  "Studying now is better than leaving the exam room wishing you studied more.",
+  "Open the first page of the exam knowing you're gonna cook.",
+  "Discipline is choosing what you want most over what you want now.",
+  "Nobody is coming to save you.|Open the book.",
+  "Your future self is watching you right now.",
+  "Hard now. Easy later.",
+  "Easy now. Hard later.|choose.",
+  "The exam doesn't care how you feel today.",
+  "Be the reason the curve exists.",
+  "Lock in.",
+  "While you rest, someone else is studying.",
+  "You said you wanted it. Prove it.",
+  "Dreams don't work unless you do.",
+  "Don't stop when you're tired. Stop when you're done.",
+  "One more page.",
+  "Motivation is temporary. Discipline is forever.",
+  "You're one study session away from a better mood.",
+  "Scroll less. Study more.",
+  "Make them ask how you did it.",
+  "Suffer the pain of discipline or suffer the pain of regret.",
+  "The version of you that passes is already studying.",
+  "Average is a choice.|don't choose it.",
+  "You can rest after the exam.",
+  "Grind in silence. Let the grades make the noise.",
+  "Small steps every day.",
+  "Do it tired. Do it bored. Just do it.",
+  "You will thank yourself in January.",
+  "Prove yourself right.",
+  "Excuses don't pass exams.",
+  "Focus on the goal, not the obstacle.",
+  "It's not about having time. It's about making time.",
+  "Don't wish for it. Work for it.",
+  "Success is rented, and the rent is due every day.",
+  "Become someone you would be proud of.",
+  "Your only competition is who you were yesterday.",
+  "It always seems impossible until it's done.",
+  "Stay hungry.",
+  "Be obsessed or be average.",
+  "You don't need more time. You need more focus.",
+  "Work like you're behind.",
+  "The pain you feel today is the strength you feel tomorrow.",
+  "Study like your dream depends on it.|because it does.",
+  "Results take time. Start now.",
+  "Wake up. Lock in. Repeat.",
+  "You owe it to yourself.",
+  "Built different? Prove it at the exam.",
+  "Tu n'es pas né pour être moyen.",
+  "Hier tu as dit demain.",
+  "Révise pour la personne que tu veux devenir.",
+  "Fais-le.|parce qu'ils ont dit que tu n'y arriverais pas.",
+  "Arrête de rêver. Commence à faire.",
+  "Le confort a tué plus de rêves que l'échec.",
+  "Tu n'es pas épuisé. Tu n'as même pas commencé.|Bienvenue. Je te pousse vers la réussite.",
+  "Personne ne viendra le faire à ta place.",
+  "Ton futur toi te regarde.",
+  "Dur maintenant. Facile après.",
+  "La discipline, c'est choisir ce que tu veux le plus plutôt que ce que tu veux maintenant.",
+  "L'examen se fiche de ton humeur.",
+  "Encore une page.",
+  "Pose ce téléphone.|ton rêve t'attend.",
+  "Tu te reposeras après l'examen.",
+  "Travaille en silence. Laisse les notes faire le bruit.",
+  "Pas d'excuses. Que des résultats.",
+  "Le seul échec, c'est de ne pas essayer.",
+  "Fatigué ? Fais-le fatigué.",
+  "Tu voulais ça. Alors prouve-le.",
+  "Ce que tu fais aujourd'hui décide de janvier.",
+  "Petit à petit, mais tous les jours.",
+  "La motivation passe. La discipline reste.",
+  "Rends-les curieux de savoir comment tu as fait.",
+  "La douleur de la discipline ou la douleur du regret.",
+  "Un bloc de plus.",
+  "Tu n'as pas besoin de plus de temps. Tu as besoin de plus de focus.",
+  "Ton seul adversaire, c'est toi d'hier.",
+  "Ça paraît impossible jusqu'à ce que ce soit fait.",
+  "Sois obsédé ou sois moyen.",
+  "Le talent ne suffit pas. Le travail, si.",
+  "Assieds-toi. Ouvre le cours. Commence.",
+  "Ferme TikTok.|ouvre le cours.",
+  "Tu seras fier de toi en janvier.",
+  "On ne regrette jamais une séance de révision.",
+  "Pas de raccourci vers un endroit qui en vaut la peine.",
+  "Les rêves ne marchent que si tu travailles.",
+  "Sors de l'examen sans aucun regret.",
+  "Le moi de demain me remerciera.",
+  "Concentre-toi.",
+  "Pendant que tu hésites, quelqu'un d'autre révise.",
+  "Commence maintenant. Pas lundi.",
+  "Fais ce que les autres ne veulent pas faire.|et tu auras ce qu'ils n'auront pas.",
+  "Tu es plus fort que tes excuses."];
+/* QUOTES:end */
+const KEYQ = 'planning-revisions.quotes.v1';
+let quoteOn = false, hiddenAt = 0;
+function nextQuote(){
+  let d = {}; try { d = JSON.parse(localStorage.getItem(KEYQ) || '{}') || {}; } catch(e) {}
+  if (!Array.isArray(d.o) || d.o.length !== QUOTES.length || !(d.i < d.o.length)) {
+    const o = QUOTES.map((_, k) => k);
+    for (let k = o.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [o[k], o[r]] = [o[r], o[k]]; }
+    if (Array.isArray(d.o) && o[0] === d.last && o.length > 1) o.push(o.shift());
+    d = { o, i:0 };
+  }
+  const n = d.o[d.i]; d.i++; d.last = n; try { localStorage.setItem(KEYQ, JSON.stringify(d)); } catch(e) {}
+  return n;
+}
+function quoteFact(){
   const ex = events().find(x => wall(x.date, x.de) > NOW.wall && x.ex);
-  if (ex) { const n = diffD(NOW.date, ex.date); bits.push(n === 0 ? `Examen de ${esc(ex.titre)} aujourd’hui : tu es prêt, fais-toi confiance.` : n === 1 ? `Examen de ${esc(ex.titre)} demain : on révise léger et on dort bien.` : `Examen de ${esc(ex.titre)} dans ${n} jours.`); }
-  const y = DAYS[addD(NOW.date, -1)];
-  if (y) { const st = y.items.filter(isStudy), d = st.filter(i => done.has(i.id)).length; if (st.length) bits.push(d === st.length ? `Hier, tout était fait. Bravo, continue comme ça.` : d ? `Hier : ${d} bloc${d>1?'s':''} de travail sur ${st.length}. Chaque bloc compte.` : `Hier n’a pas été la journée : aujourd’hui on repart, sans culpabiliser.`); }
-  const work = day.timed.filter(i => isStudy(i) && i.e > NOW.min).reduce((t,i) => t + i.e - Math.max(i.s, NOW.min), 0);
-  if (work) bits.push(`Encore ${fDur(work)} de travail prévu aujourd’hui.`);
-  const tip = CONSEILS[(diffD(FIRST, NOW.date) * 3 + h) % CONSEILS.length];
-  return `<div class="card motiv fadein" id="motiv"><button class="mo-x" data-act="motiv-x" aria-label="Fermer">×</button><b>${hello} !</b>${bits.map(t => `<p>${t}</p>`).join('')}<p class="mo-tip">${tip}</p></div>`;
+  const bits = [];
+  if (ex) { const n = diffD(NOW.date, ex.date); bits.push(n === 0 ? `${esc(ex.titre)} aujourd’hui` : n === 1 ? `${esc(ex.titre)} demain` : `${esc(ex.titre)} dans ${n} jours`); }
+  const day = DAYS[NOW.date];
+  if (day) { const work = day.timed.filter(i => isStudy(i) && i.e > NOW.min).reduce((t,i) => t + i.e - Math.max(i.s, NOW.min), 0); if (work) bits.push(`${fDur(work)} de travail aujourd’hui`); }
+  return bits.join(' · ');
+}
+function quoteFit(el){   // la plus grande taille qui tient dans la place, sans couper de mot
+  const box = el.parentElement, H = box.clientHeight, c = el.firstElementChild, W = el.clientWidth;
+  el.style.overflowWrap = '';
+  let lo = 18, hi = Math.min(140, W / 2.6);
+  for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2; el.style.fontSize = m + 'px'; (c.scrollWidth <= c.clientWidth + 1 && el.getBoundingClientRect().height <= H * .9) ? lo = m : hi = m; }
+  el.style.fontSize = Math.floor(lo) + 'px';
+  if (c.scrollWidth > c.clientWidth + 1) el.style.overflowWrap = 'anywhere';   // un mot trop long même en petit : on le coupe
+}
+function showQuote(){
+  if (ui.quote === false || quoteOn || focusOn) return;
+  const n = nextQuote(), [t, sub] = QUOTES[n].split('|'), words = t.split(' ').length;
+  const th = sub ? ['glow', 'bully', 'gold', 'caps'] : words <= 4 ? ['glow', 'shout', 'white', 'caps', 'paper'] : words <= 9 ? ['paper', 'white', 'mist', 'shout', 'tall', 'caps', 'gold'] : ['paper', 'mist', 'bully', 'gold', 'white', 'tall'];
+  const theme = th[(n * 7 + (ui.qn = (ui.qn || 0) + 1)) % th.length];
+  const main = theme === 'paper' ? `<mark>${esc(t)}</mark>` : esc(t);
+  const el = $('#quote'), T = $('#qtT');
+  el.className = 'quote q-' + theme;
+  T.innerHTML = `<span class="qt-in" style="display:block">${main}${sub ? `<span class="qt-s">${esc(sub)}</span>` : ''}</span>`;
+  $('#qtF').innerHTML = quoteFact();
+  quoteOn = true; el.hidden = false; el.inert = false;
+  BEHIND.forEach(s => { const b = $(s); if (b) b.inert = true; });
+  quoteFit(T);
+  requestAnimationFrame(() => el.classList.add('on'));
+  el.tabIndex = -1; el.focus({ preventScroll:true });
+}
+function closeQuote(){
+  if (!quoteOn) return;
+  quoteOn = false; const el = $('#quote'); el.classList.remove('on'); el.inert = true;
+  setTimeout(() => { if (!quoteOn) el.hidden = true; }, 300);
+  BEHIND.forEach(s => { const b = $(s); if (b) b.inert = false; });
 }
 
 function dayHTML(date){
   const day = DAYS[date];
   if (!day) { const f = pD(FIRST); return `<div class="daygrid"><div class="a-now">${emptyHTML('Rien de prévu, profite', date < FIRST ? `Le planning commence le ${f.getUTCDate()===1?'1er':f.getUTCDate()} ${MOIS[f.getUTCMonth()]}.` : 'La session est terminée. Bravo !')}</div></div>`; }
   const isT = date === NOW.date;
-  const top = isT ? motivHTML() + nowCardHTML() + eveHTML() : daySummaryHTML(day);
+  const top = isT ? nowCardHTML() + eveHTML() : daySummaryHTML(day);
   const opt = day.opts.length ? `<div class="a-opt"><p class="sec" style="margin-top:8px;display:flex;gap:6px;align-items:center"><svg class="i" style="width:16px;height:16px" aria-hidden="true"><use href="#i-spark"/></svg>Si tu as le temps et la motivation</p><div class="group optgrp">${day.opts.map(o => `<div class="row opt tap${dn(o.id)}" data-id="${esc(o.id)}" data-act="chk">${chk(o)}<span class="rt strike">${esc(o.titre)}</span></div>`).join('')}</div></div>` : '';
   const bed = bedOf(date), wake = wakeOf(addD(date,1));
   const bedC = bed == null
@@ -1490,7 +1649,7 @@ function renderExams(){
     <div class="acts"><button class="minib" data-act="export">Copier ma progression</button><button class="minib" data-act="import-show" aria-expanded="false" aria-controls="syncBox">Coller une progression</button></div>
     <div id="syncBox" hidden><textarea id="syncTxt" aria-label="Progression copiée depuis un autre appareil" placeholder="Colle ici le texte copié sur l'autre appareil" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="acts"><button class="minib" data-act="import">Importer</button></div></div>
     <p class="sync-n" id="syncNote" role="status"></p></details></div>`;
-  const notif = `<div class="card sync" id="notifBox">${notifHTML()}</div>`;
+  const notif = `<div class="card sync" id="notifBox">${notifHTML()}</div><div class="card sync"><b>Citation à l’ouverture</b><p>Une phrase de motivation en plein écran chaque fois que tu ouvres l’app. Les mêmes existent en widget pour l’écran d’accueil (voir le README).</p><div class="acts"><button class="minib" id="qtTog" data-act="quote-tog" aria-pressed="${ui.quote !== false}">Afficher</button></div></div>`;
   const el = $('#exBody'); el.innerHTML = `<div class="fadein">${hero}<div class="exl">${cards}</div>${session}${rules}${sync}${notif}</div>`;
   tickExams(); grow(el); chrome();
 }
@@ -2269,7 +2428,7 @@ function closeSheet(){
   sh.addEventListener('touchmove', e => { if (!drag) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy>0){ sh.classList.add('drag'); sh.style.transform = `translateY(${dy}px)`; } }, {passive:true});
   sh.addEventListener('touchend', () => { if (!drag) return; drag=false; sh.classList.remove('drag'); const v = dy/Math.max(1,Date.now()-t0); if (dy > 110 || v > .6) closeSheet(); else sh.style.transform=''; });
   $('#scrim').addEventListener('click', closeSheet);
-  addEventListener('keydown', e => { if (e.key==='Escape') { if (sheetId) closeSheet(); else closeFocus(); } });
+  addEventListener('keydown', e => { if (e.key==='Escape') { if (quoteOn) closeQuote(); else if (sheetId) closeSheet(); else closeFocus(); } });
 }
 
 /* ============================== son ============================== */
@@ -2413,7 +2572,8 @@ const ACTS = {
   'push-on': pushEnable,
   'push-off': pushDisable,
   'push-test': pushTest,
-  'motiv-x'(){ const m = $('#motiv'); if (m) m.remove(); },
+  'quote-x'(){ closeQuote(); },
+  'quote-tog'(){ ui.quote = ui.quote === false; saveUi(); const b = $('#qtTog'); if (b) b.setAttribute('aria-pressed', ui.quote); if (ui.quote) showQuote(); },
   'focus-close': closeFocus,
   sound(){
     ui.sound = !soundOn(); saveUi();
@@ -2489,7 +2649,7 @@ addEventListener('keydown', e => {
 /* ============================== temps réel ============================== */
 let lastMin = Math.floor(NOW.min);
 const paneNow = sel => document.querySelector(`#dayBody .pane:last-child ${sel}`);
-function refreshNow(){ const box = paneNow('.a-now'); if (box) { const m = $('#motiv'); if (m) m.classList.remove('fadein'); box.innerHTML = (m ? m.outerHTML : '') + nowCardHTML() + eveHTML(); grow(box); } }
+function refreshNow(){ const box = paneNow('.a-now'); if (box) { box.innerHTML = nowCardHTML() + eveHTML(); grow(box); } }
 function tick(){
   const prevDate = NOW.date; NOW = nowZ();
   const mi = Math.floor(NOW.min), newMin = mi !== lastMin, newHour = newMin && Math.floor(mi/60) !== Math.floor(lastMin/60);
@@ -2525,6 +2685,9 @@ if ((location.protocol === 'https:' && /\.github\.io$/.test(location.hostname)) 
 buildStrip();
 setTab(S.tab, true);
 requestAnimationFrame(() => markStrip(false));
+showQuote();
+addEventListener('resize', () => { if (quoteOn) quoteFit($('#qtT')); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 15*60e3) showQuote(); });
 wakeSync();
 if (SY.mode === 'claude-wait') claudeStart(); else syncNow();
 setInterval(() => { if (!document.hidden && SY.mode === 'gh') syncNow(); }, 45000);   // GitHub ne prévient pas : on relève toutes les 45 s
