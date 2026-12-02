@@ -2060,7 +2060,7 @@ function moveFree(id){
 /* le modèle a changé (report ici ou sur un autre appareil) : on recalcule tout et on redessine la vue */
 function reflow(){
   build();
-  if (S.tab === 'jour') renderDay(0); else if (S.tab === 'semaine') renderWeek(0); else renderExams();
+  if (S.tab === 'jour') renderDay(0); else if (S.tab === 'semaine') renderWeek(0); else if (S.tab === 'sante') renderSante(); else renderExams();
   updateStats();
   if (sheetId) { if (ITEMS[sheetId]) openSheet(sheetId); else closeSheet(); }
 }
