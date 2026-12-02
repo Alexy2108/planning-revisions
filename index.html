@@ -349,7 +349,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 /* onglets */
 .tabs{position:fixed;z-index:20;left:0;right:0;bottom:0;padding-bottom:var(--sab);box-shadow:0 -.5px 0 var(--sep)}
 .tabs::before{content:"";position:absolute;inset:0;background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
-.tabs-in{position:relative;display:grid;grid-template-columns:repeat(3,1fr);max-width:560px;margin:0 auto;height:56px}
+.tabs-in{position:relative;display:grid;grid-template-columns:repeat(4,1fr);max-width:600px;margin:0 auto;height:56px}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink2);font-size:0.7059rem;font-weight:500;transition:color .2s}
 .tab .i{transition:transform .35s var(--bounce)}
 .tab.on{color:var(--accent)}
@@ -441,6 +441,51 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .fo-main{background:#30D158;color:#000}
 @media (prefers-reduced-motion:reduce){.focus,.fo-bar i{transition:none}}
 
+/* santé */
+.sa{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:744px){.sa{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px}.sa .wide{grid-column:1/-1}}
+.sa>.card{padding:18px 20px 20px;overflow:hidden}
+.sa h2{font-size:1.0588rem;font-weight:700;margin:0;letter-spacing:-.01em}
+.hint{font-size:0.8824rem;color:var(--ink2);margin:4px 0 0}
+.wbig{font-size:2.3529rem;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:10px 0 0}
+.wbig small{font-size:1rem;font-weight:500;color:var(--ink2);letter-spacing:0}
+.wbig.no{color:var(--ink3)}
+.fld{display:block;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--card2);color:var(--ink);font-family:inherit;font-size:max(16px,1rem);-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
+.fld::placeholder{color:var(--ink3)}
+.frow{display:flex;gap:8px;margin-top:14px}
+.frow .fld{flex:1}
+.pbtn{flex:none;min-height:44px;padding:0 18px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600;white-space:nowrap;transition:transform .3s var(--spring)}
+.pbtn:active{transform:scale(.96);transition-duration:.1s}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.kv div{background:var(--card2);border-radius:14px;padding:10px 12px}
+.kv span{display:block;font-size:0.7059rem;color:var(--ink2);font-weight:600}
+.kv b{display:block;font-size:1.0588rem;font-weight:700;margin-top:2px;white-space:nowrap}
+.pace{font-size:0.8824rem;color:var(--ink2);margin:12px 0 0}
+.pace b{color:var(--ink);font-weight:600}
+.pace.good b{color:var(--greentx)}
+.chartbox{position:relative;margin-top:12px}
+.chartbox svg{display:block;touch-action:pan-y;overflow:visible}
+.chartbox .ax{font-size:11px;fill:var(--ink2);font-variant-numeric:tabular-nums}
+.chartbox .gl{stroke:var(--sep);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:0.7647rem;color:var(--ink2);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;flex:none}
+.tip{position:absolute;top:-6px;pointer-events:none;background:var(--ink);color:var(--bg);font-size:0.7647rem;font-weight:600;line-height:1.3;padding:6px 10px;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .15s;z-index:2}
+.tip small{display:block;font-weight:400;opacity:.8}
+.tip.on{opacity:1}
+.hl{margin:14px -20px -20px}
+.hrow{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px 0 20px;position:relative;font-size:0.9412rem}
+.hrow::before{content:"";position:absolute;top:0;left:20px;right:0;border-top:.5px solid var(--sep)}
+.hrow .tx{flex:1;align-self:stretch;display:flex;align-items:center;gap:8px;overflow:hidden}
+.hrow .tx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .vv{color:var(--ink2);font-size:0.8824rem;white-space:nowrap}
+.hrow.sel .tx{color:var(--accent);font-weight:600}
+.xbtn{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--ink3)}
+.xbtn .i{width:18px;height:18px;stroke-width:2}
+.setg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.setg label{display:grid;gap:6px;font-size:0.7647rem;color:var(--ink2);font-weight:600}
+@media (hover:hover){.hrow .tx:hover{color:var(--accent)}.xbtn:hover{color:var(--red)}}
+
 .fadein{animation:fadein .35s var(--spring) both}
 @keyframes fadein{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){
@@ -478,6 +523,10 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
     <div class="sumrow" id="wSum"></div>
     <div class="wk" id="weekBody"></div>
   </section>
+  <section class="view" id="v-sante" hidden>
+    <div class="lt"><p class="sub" id="hSub"></p><h1 class="large">Santé</h1></div>
+    <div id="saBody"></div>
+  </section>
   <section class="view" id="v-examens" hidden>
     <div class="lt"><p class="sub">Session d'hiver</p><h1 class="large">Examens</h1></div>
     <div id="exBody"></div>
@@ -489,6 +538,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
     <button class="tab on" data-tab="jour" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-today"/></svg>Aujourd'hui</button>
     <button class="tab" data-tab="semaine"><svg class="i" aria-hidden="true"><use href="#i-week"/></svg>Semaine</button>
     <button class="tab" data-tab="examens"><svg class="i" aria-hidden="true"><use href="#i-exam"/></svg>Examens</button>
+    <button class="tab" data-tab="sante"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>Santé</button>
   </div>
 </nav>
 
@@ -510,6 +560,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
   <symbol id="i-d" viewBox="0 0 24 24"><path d="M5.5 9.5 12 16l6.5-6.5"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.8 6.8l2 2M15.2 15.2l2 2M6.8 17.2l2-2M15.2 8.8l2-2"/></symbol>
 </svg>
 
@@ -1008,8 +1060,8 @@ function resolveId(id){
 /* ============================== état ============================== */
 let NOW = nowZ();
 const clampW = w => w < monday(FIRST) ? monday(FIRST) : w > monday(LAST) ? monday(LAST) : w;
-const TABS = ['jour','semaine','examens'];
-const S = { tab: TABS.includes(ui.tab) && Date.now() - (ui.ts || 0) < 2*3600e3 ? ui.tab : 'jour', day: NOW.date, week: clampW(monday(NOW.date)), scroll:{}, lateOpen:false };
+const TABS = ['jour','semaine','examens','sante'];
+const S = { tab: TABS.includes(ui.tab) && Date.now() - (ui.ts || 0) < 2*3600e3 ? ui.tab : 'jour', day: NOW.date, week: clampW(monday(NOW.date)), scroll:{}, lateOpen:false, hday: NOW.date };
 
 /* ============================== pomodoro ============================== */
 /* l'origine des cycles est le début du bloc, ou le moment où « Relancer un focus » a été touché */
@@ -1409,7 +1461,7 @@ const SY = { mode: window.claude && typeof window.claude.use === 'function' ? 'c
 function payload(){
   const items = Object.keys(stamps).filter(id => ITEMS[id]).map(id => [id, stamps[id][0], stamps[id][1]]);
   const mv = Object.keys(moves).map(id => [id, ...moves[id]]);
-  return { v:1, items, pomo: ui.pomo && ui.pomo.t ? ui.pomo : null, moves: mv };
+  return { v:1, items, pomo: ui.pomo && ui.pomo.t ? ui.pomo : null, moves: mv, sante: H };
 }
 /* fusionne l'état distant ; renvoie true s'il faut renvoyer l'état local (plus récent ou plus complet) */
 function mergeRemote(r){
@@ -1441,6 +1493,10 @@ function mergeRemote(r){
   });
   Object.keys(moves).forEach(id => { if (!mvSeen.has(id)) push = true; });
   if (mvCh) { saveMoves(); reflow(); toast('Planning mis à jour depuis un autre appareil'); }
+  /* santé : même règle, valeur par valeur */
+  const hs = hMerge(r && r.sante);
+  if (hs.push) push = true;
+  if (hs.ch) { hRefresh(); toast('Santé mise à jour depuis un autre appareil'); }
   if (ch.length) save();
   if (pomoCh) saveUi();
   if (ch.length || pomoCh) {
@@ -1551,6 +1607,196 @@ async function syncNow(manual){
 }
 function syncSoon(ms){ clearTimeout(SY.t); SY.t = setTimeout(syncNow, ms == null ? 1500 : ms); }
 
+/* ============================== santé ==============================
+   Poids (et plus loin repas, créatine). Chaque valeur porte l'heure de son dernier changement, comme les coches :
+   elle part dans la même synchro (compte Claude ou Gist GitHub) et la plus récente gagne. null = supprimé.
+   H.w[date] = [kg, t] · H.g[réglage] = [nombre, t] */
+const KEYH = 'planning-revisions.sante.v1', HFIRST = '2026-11-01';
+const HMAPS = ['w','m','f','c','g'];   // poids par jour, repas, favoris, créatine par jour, réglages
+const HDEF = { start:65, target:70, kcal:2500, prot:120 };
+const HLIM = { start:[30,200], target:[30,200], kcal:[1000,6000], prot:[30,400] };
+let H = {}; try { H = JSON.parse(localStorage.getItem(KEYH) || '{}') || {}; } catch(e) { H = {}; }
+HMAPS.forEach(k => { if (!H[k] || typeof H[k] !== 'object' || Array.isArray(H[k])) H[k] = {}; });
+let hWarned = false;
+const hSave = () => { try { localStorage.setItem(KEYH, JSON.stringify(H)); } catch(e) { if (!hWarned) { hWarned = true; toast('Données santé non enregistrées sur cet appareil'); } } };
+const hGet = (k, id) => { const x = Object.prototype.hasOwnProperty.call(H[k], id) ? H[k][id] : null; return x && x[0] != null ? x[0] : null; };
+const hSet = (k, id, v) => { H[k][id] = [v, Date.now()]; hSave(); syncSoon(); };
+const cfg = k => { const v = hGet('g', k); return typeof v === 'number' && isFinite(v) ? v : HDEF[k]; };
+/* fusionne un état santé venu d'ailleurs (synchro ou fichier importé) ; push = l'autre côté a du retard */
+function hMerge(r){
+  let ch = false, push = !r;
+  HMAPS.forEach(k => {
+    const rm = r && r[k] && typeof r[k] === 'object' ? r[k] : {};
+    Object.keys(rm).forEach(id => {
+      const x = rm[id]; if (!Array.isArray(x) || id === '__proto__') return;
+      const t = +x[1] || 0, l = Object.prototype.hasOwnProperty.call(H[k], id) ? H[k][id] : null;
+      if (!l || t > l[1]) { H[k][id] = [x[0] == null ? null : x[0], t]; ch = true; }
+      else if (t < l[1]) push = true;
+    });
+    Object.keys(H[k]).forEach(id => { if (!Object.prototype.hasOwnProperty.call(rm, id)) push = true; });
+  });
+  if (ch) hSave();
+  return { ch, push };
+}
+
+const num = s => { const v = parseFloat(String(s == null ? '' : s).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(v) ? v : null; };
+const f1 = v => (Math.round(v*10)/10).toFixed(1).replace('.', ',');
+const fN = v => Math.round(v).toLocaleString('fr-CH');
+const sgn = v => (v > 0.04 ? '+' : v < -0.04 ? '−' : '') + f1(Math.abs(v));
+const weights = () => Object.keys(H.w).filter(d => /^\d{4}-\d\d-\d\d$/.test(d) && typeof hGet('w', d) === 'number').sort().map(d => [d, hGet('w', d)]);
+const mean = a => a.length ? a.reduce((s,x) => s+x, 0)/a.length : null;
+const avgAt = (ws, d) => mean(ws.filter(([x]) => x > addD(d,-7) && x <= d).map(x => x[1]));   // moyenne glissante sur 7 jours
+/* rythme en kg par semaine : droite de tendance sur les 4 dernières semaines de pesées */
+function paceOf(ws){
+  if (!ws.length) return null;
+  const end = ws[ws.length-1][0], pts = ws.filter(([d]) => d > addD(end,-28)).map(([d,v]) => [diffD(end,d), v]);
+  if (pts.length < 3 || pts[pts.length-1][0] - pts[0][0] < 6) return null;
+  const mx = mean(pts.map(p => p[0])), my = mean(pts.map(p => p[1]));
+  const a = pts.reduce((s,[x,y]) => s + (x-mx)*(y-my), 0), b = pts.reduce((s,[x]) => s + (x-mx)**2, 0);
+  return b ? a/b*7 : null;
+}
+const monthOf = (d, w) => { const x = pD(addD(d, Math.round(w*7))); return MOIS[x.getUTCMonth()]; };
+
+function weightHTML(ws){
+  const d = S.hday, v = hGet('w', d), isT = d === NOW.date, last = ws.length ? ws[ws.length-1] : null;
+  const st = cfg('start'), tg = cfg('target'), a7 = last ? avgAt(ws, last[0]) : null, pace = paceOf(ws);
+  const head = v != null
+    ? `<p class="wbig num">${f1(v)} <small>kg</small></p><p class="hint">${isT ? 'Pesée d’aujourd’hui' : `Pesée du ${shortDate(d).toLowerCase()}`}. Tu peux la corriger ci-dessous.</p>`
+    : `<p class="wbig num no">— <small>kg</small></p><p class="hint">${isT ? 'Pas encore de pesée aujourd’hui. Le matin à jeun, c’est le plus régulier.' : 'Pas de pesée ce jour-là. Tu peux l’ajouter.'}</p>`;
+  const form = `<form class="frow" data-form="w"><input class="fld num" id="wIn" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="${f1(v != null ? v : last ? last[1] : st)}" value="${v != null ? f1(v) : ''}" aria-label="Poids en kg"><button class="pbtn" type="submit">${v != null ? 'Modifier' : 'Enregistrer'}</button></form>`;
+  const kv = last ? `<div class="kv num"><div><span>Moyenne 7 j</span><b>${f1(a7)} kg</b></div><div><span>Depuis le départ</span><b>${sgn(a7 - st)} kg</b></div><div><span>Rythme / sem.</span><b>${pace == null ? '–' : `${sgn(pace)} kg`}</b></div></div>` : '';
+  let msg;
+  if (pace == null) msg = `<p class="pace">Rythme conseillé : <b>+0,25 à +0,5 kg par semaine</b>, soit 1 à 2 kg par mois. Il faut environ une semaine de pesées pour le mesurer.</p>`;
+  else if (pace < 0.25) msg = `<p class="pace">Conseillé : +0,25 à +0,5 kg par semaine. <b>Un peu lent</b> : ajoute environ 200 kcal par jour.</p>`;
+  else if (pace > 0.5) msg = `<p class="pace">Conseillé : +0,25 à +0,5 kg par semaine. <b>Un peu rapide</b>, tu prends surtout du gras : enlève environ 200 kcal par jour.</p>`;
+  else msg = `<p class="pace good">Conseillé : +0,25 à +0,5 kg par semaine. <b>Tu es dans la bonne zone</b>, continue comme ça.</p>`;
+  const now = a7 != null ? a7 : st, left = tg - now;
+  const eta = left <= 0.05 ? `<p class="pace">Cible de ${f1(tg)} kg atteinte. Tu peux la remonter dans les réglages.</p>`
+    : `<p class="pace">Cible ${f1(tg)} kg : encore ${f1(left)} kg, soit ${Math.ceil(left/0.5)} à ${Math.ceil(left/0.25)} semaines au rythme conseillé (entre ${monthOf(NOW.date, left/0.5)} et ${monthOf(NOW.date, left/0.25)}).</p>`;
+  const hist = ws.slice(-4).reverse().map(([x, kg]) => `<div class="hrow${x === d ? ' sel' : ''}"><button class="tx" data-act="hday" data-d="${x}"><span>${relLabel(x) === "Aujourd'hui" ? "Aujourd'hui" : shortDate(x)}</span></button><span class="vv num">${f1(kg)} kg</span><button class="xbtn" data-act="w-del" data-d="${x}" aria-label="Supprimer la pesée du ${longDate(x)}"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>`).join('');
+  return `<div class="card"><h2>Poids</h2>${head}${form}${kv}${msg}${eta}${hist ? `<div class="hl">${hist}</div>` : ''}</div>`;
+}
+
+/* graphique : pesées (points), moyenne sur 7 jours (ligne), zone de prise conseillée, cible (pointillés) */
+let CH = null;
+function chartCardHTML(){
+  return `<div class="card"><h2>Évolution</h2><div class="chartbox" id="wChart"></div>
+    <div class="legend" aria-hidden="true"><span><i style="width:8px;height:8px;border-radius:4px;background:var(--accent);opacity:.4"></i>Pesée</span><span><i style="width:16px;height:2px;background:var(--accent)"></i>Moyenne 7 jours</span><span><i style="width:12px;height:10px;border-radius:2px;background:var(--green);opacity:.18"></i>Prise conseillée</span><span><i style="width:16px;border-top:2px dashed var(--ink2)"></i>Cible</span></div></div>`;
+}
+function drawChart(){
+  const box = $('#wChart'); if (!box) return;
+  const ws = weights();
+  if (!ws.length) { CH = null; box.innerHTML = '<p class="hint">Le graphique apparaît après ta première pesée.</p>'; return; }
+  const W = Math.max(240, box.clientWidth), Hh = 200, L = 34, R = 10, T = 14, B = 24;
+  const lastD = ws[ws.length-1][0], end = lastD > NOW.date ? lastD : NOW.date;
+  let start = ws[0][0] > addD(end,-89) ? ws[0][0] : addD(end,-89);
+  if (diffD(start, end) < 13) start = addD(end,-13);
+  const n = diffD(start, end), x = d => L + diffD(start, d)/n*(W-L-R);
+  const vis = ws.filter(([d]) => d >= start), st = cfg('start'), tg = cfg('target'), anchor = ws[0][0];
+  const avg = []; for (let d = vis[0][0]; d <= lastD; d = addD(d,1)) { const a = avgAt(ws, d); if (a != null) avg.push([d, a]); }
+  /* zone conseillée : départ + 0,25 à 0,5 kg par semaine depuis la première pesée, plafonnée à la cible */
+  const up = tg > st, cap_ = v => up ? Math.min(tg, v) : v;
+  const band = d => { const k = Math.max(0, diffD(anchor, d))/7; return [cap_(st + .25*k), cap_(st + .5*k)]; };
+  const b0 = start > anchor ? start : anchor, bd = []; for (let d = b0; d <= end; d = addD(d, Math.max(1, Math.round(n/40)))) bd.push(d); if (bd[bd.length-1] !== end) bd.push(end);
+  const vals = vis.map(v => v[1]).concat(avg.map(a => a[1]), [tg], band(b0), band(end));
+  let lo = Math.floor((Math.min(...vals) - .3)*2)/2, hi = Math.ceil((Math.max(...vals) + .3)*2)/2;
+  const span = hi - lo, step = span <= 3 ? .5 : span <= 6 ? 1 : span <= 12 ? 2 : 5;
+  lo = Math.floor(lo/step)*step; hi = Math.ceil(hi/step)*step;
+  const y = v => T + (hi - v)/(hi - lo)*(Hh - T - B);
+  let g = '';
+  for (let v = lo; v <= hi + 1e-9; v += step) g += `<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L-6}" y="${y(v)+4}" text-anchor="end">${String(+v.toFixed(1)).replace('.', ',')}</text>`;
+  const lab = d => { const t = pD(d); return `${t.getUTCDate()} ${MOISC[t.getUTCMonth()]}`; };
+  g += `<text class="ax" x="${L}" y="${Hh-6}">${lab(start)}</text><text class="ax" x="${W-R}" y="${Hh-6}" text-anchor="end">${lab(end)}</text>`;
+  if (n >= 20) { const m = addD(start, Math.round(n/2)); g += `<text class="ax" x="${x(m)}" y="${Hh-6}" text-anchor="middle">${lab(m)}</text>`; }
+  if (up && b0 <= end) g += `<path d="M${bd.map(d => `${x(d)},${y(band(d)[1])}`).join('L')}L${bd.slice().reverse().map(d => `${x(d)},${y(band(d)[0])}`).join('L')}Z" style="fill:var(--green);fill-opacity:.16"/>`;
+  g += `<line x1="${L}" x2="${W-R}" y1="${y(tg)}" y2="${y(tg)}" style="stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4"/><text class="ax" x="${W-R}" y="${y(tg)-6}" text-anchor="end">Cible ${f1(tg)}</text>`;
+  g += vis.map(([d, v]) => `<circle cx="${x(d)}" cy="${y(v)}" r="4" style="fill:var(--accent);fill-opacity:.4"/>`).join('');
+  if (avg.length > 1) g += `<path d="M${avg.map(([d, v]) => `${x(d)},${y(v)}`).join('L')}" style="fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>`;
+  g += `<g id="chHov" style="display:none"><line id="chX" y1="${T}" y2="${Hh-B}" style="stroke:var(--ink3);stroke-width:1"/><circle id="chP" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/></g>`;
+  box.innerHTML = `<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Évolution du poids : ${vis.length} pesées, dernière ${f1(ws[ws.length-1][1])} kg, cible ${f1(tg)} kg">${g}</svg><div class="tip" id="chTip"></div>`;
+  CH = { vis, x, y, L, R, W, n, start, ws };
+  const sv = box.querySelector('svg'), tip = $('#chTip'), hov = $('#chHov');
+  const show = e => {
+    const r = sv.getBoundingClientRect(), px = e.clientX - r.left;
+    const di = Math.round((px - L)/(W - L - R)*n), dd = addD(start, Math.max(0, Math.min(n, di)));
+    let best = null; vis.forEach(p => { if (!best || Math.abs(diffD(p[0], dd)) < Math.abs(diffD(best[0], dd))) best = p; });
+    if (!best) return;
+    const cx = x(best[0]), a = avgAt(ws, best[0]);
+    hov.style.display = ''; $('#chX').setAttribute('x1', cx); $('#chX').setAttribute('x2', cx); $('#chP').setAttribute('cx', cx); $('#chP').setAttribute('cy', y(best[1]));
+    tip.innerHTML = `${shortDate(best[0])} · ${f1(best[1])} kg<small>Moyenne 7 jours : ${f1(a)} kg</small>`;
+    const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(W - tw, cx - tw/2)) + 'px'; tip.style.top = (y(best[1]) > 70 ? 0 : 120) + 'px';
+    tip.classList.add('on');
+  };
+  sv.addEventListener('pointermove', show); sv.addEventListener('pointerdown', show);
+  sv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { tip.classList.remove('on'); hov.style.display = 'none'; } });
+}
+
+function settingsHTML(keys){
+  const lab = { start:'Poids de départ (kg)', target:'Poids cible (kg)', kcal:'Calories par jour (kcal)', prot:'Protéines par jour (g)' };
+  return `<div class="card"><h2>Objectifs</h2><p class="hint">Modifiables à tout moment, synchronisés sur tes appareils.</p><div class="setg">${keys.map(k => `<label>${lab[k]}<input class="fld num" data-set="${k}" inputmode="decimal" autocomplete="off" value="${k === 'start' || k === 'target' ? f1(cfg(k)) : fN(cfg(k))}"></label>`).join('')}</div></div>`;
+}
+function dataHTML(){
+  return `<div class="card"><h2>Sauvegarde</h2><p class="hint">Tes données santé suivent déjà sur tes appareils avec la synchro. Tu peux aussi garder un fichier : à l’import, la valeur la plus récente gagne et rien n’est effacé.</p>
+    <div class="acts"><button class="minib" data-act="h-export">Exporter (JSON)</button><button class="minib" data-act="h-import">Importer un fichier</button></div><input type="file" id="hFile" accept="application/json,.json" hidden></div>`;
+}
+
+function renderSante(){
+  const d = S.hday, sub = $('#hSub');
+  sub.textContent = d === NOW.date ? `Aujourd'hui · ${longDate(d)}` : `${relLabel(d)} · ${longDate(d)}`; sub.classList.toggle('red', d === NOW.date);
+  const ws = weights();
+  $('#saBody').innerHTML = `<div class="sa fadein">${weightHTML(ws)}${chartCardHTML()}${settingsHTML(['start','target'])}${dataHTML()}</div>`;
+  drawChart(); grow($('#saBody')); chrome();
+}
+/* données reçues d'un autre appareil : on redessine sauf si une saisie est en cours */
+function hRefresh(){
+  updateStats();
+  if (S.tab !== 'sante') return;
+  const a = document.activeElement;
+  if (a && a.closest && a.closest('#saBody') && a.matches('input')) return;
+  renderSante();
+}
+function goHday(d){
+  if (d === S.hday || d < HFIRST || d > NOW.date) return false;
+  S.hday = d; renderSante(); return true;
+}
+const FORMS = {
+  w(){
+    const v = num($('#wIn').value);
+    if (v == null || v < 30 || v > 200) { toast('Entre ton poids en kg, par exemple 65,4'); return; }
+    hSet('w', S.hday, Math.round(v*10)/10); haptic();
+    renderSante(); toast(`${f1(v)} kg enregistré`);
+  },
+};
+function setCfg(el){
+  const k = el.dataset.set, v = num(el.value), [a, b] = HLIM[k];
+  if (v == null || v < a || v > b) { toast(`Entre une valeur entre ${a} et ${b}`); el.value = k === 'start' || k === 'target' ? f1(cfg(k)) : fN(cfg(k)); return; }
+  hSet('g', k, k === 'start' || k === 'target' ? Math.round(v*10)/10 : Math.round(v));
+  renderSante(); toast('Objectif enregistré');
+}
+function hExport(){
+  const txt = JSON.stringify({ app:'planning-revisions-sante', v:1, exporte: new Date().toISOString(), data: H });
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type:'application/json' })); a.download = `sante-${NOW.date}.json`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    toast('Fichier santé exporté');
+  } catch(e) { toast('Export impossible ici'); }
+}
+async function hImport(file){
+  try {
+    const j = JSON.parse(await file.text()), r = hMerge(j && j.data ? j.data : j);
+    if (r.ch) syncSoon();
+    renderSante(); toast(r.ch ? 'Données santé importées' : 'Rien de nouveau dans ce fichier');
+  } catch(e) { toast('Ce fichier n’est pas un export santé de l’app'); }
+}
+document.addEventListener('submit', e => { const f = e.target.closest && e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); const fn = FORMS[f.dataset.form]; if (fn) fn(f); });
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.closest) return;
+  if (t.matches('[data-set]')) setCfg(t);
+  else if (t.id === 'hFile' && t.files && t.files[0]) { hImport(t.files[0]); t.value = ''; }
+});
+let rzT = 0;
+addEventListener('resize', () => { if (S.tab !== 'sante') return; clearTimeout(rzT); rzT = setTimeout(drawChart, 150); });
+
 /* ============================== transitions ============================== */
 let dragDx = 0;
 function swap(box, html, dir){
@@ -1596,14 +1842,15 @@ function swipeable(el, prev, next){
 
 /* ============================== navigation ============================== */
 function chrome(){
-  const atToday = (S.tab==='jour' && S.day===NOW.date) || (S.tab==='semaine' && S.week===clampW(monday(NOW.date)));
+  const atToday = (S.tab==='jour' && S.day===NOW.date) || (S.tab==='semaine' && S.week===clampW(monday(NOW.date))) || (S.tab==='sante' && S.hday===NOW.date);
   const off = atToday || S.tab==='examens', bt = $('#btnToday');
   bt.classList.toggle('off', off); bt.tabIndex = off ? -1 : 0; off ? bt.setAttribute('aria-hidden','true') : bt.removeAttribute('aria-hidden');
-  const t = S.tab==='jour' ? shortDate(S.day) : S.tab==='semaine' ? `Semaine du ${pD(S.week).getUTCDate()} ${MOISC[pD(S.week).getUTCMonth()]}` : 'Examens';
+  const t = S.tab==='jour' ? shortDate(S.day) : S.tab==='semaine' ? `Semaine du ${pD(S.week).getUTCDate()} ${MOISC[pD(S.week).getUTCMonth()]}` : S.tab==='sante' ? `Santé · ${shortDate(S.hday)}` : 'Examens';
   $('#navTitle').textContent = t;
   const r = $('#navR'), arrows = (a, b, la, lb, da, db) => `<button class="ibtn tap" data-nav="${a}" aria-label="${la}"${da?' disabled':''}><svg class="i" aria-hidden="true"><use href="#i-l"/></svg></button><button class="ibtn tap" data-nav="${b}" aria-label="${lb}"${db?' disabled':''}><svg class="i" aria-hidden="true"><use href="#i-r"/></svg></button>`;
   const html = S.tab==='jour' ? arrows('dprev','dnext','Jour précédent','Jour suivant', S.day<=FIRST, S.day>=LAST)
-    : S.tab==='semaine' ? arrows('wprev','wnext','Semaine précédente','Semaine suivante', S.week<=monday(FIRST), S.week>=monday(LAST)) : '';
+    : S.tab==='semaine' ? arrows('wprev','wnext','Semaine précédente','Semaine suivante', S.week<=monday(FIRST), S.week>=monday(LAST))
+    : S.tab==='sante' ? arrows('hprev','hnext','Jour précédent','Jour suivant', S.hday<=HFIRST, S.hday>=NOW.date) : '';
   if (r.dataset.h !== html) { const f = document.activeElement && r.contains(document.activeElement) ? document.activeElement.dataset.nav : null; r.dataset.h = html; r.innerHTML = html; if (f) { const b = r.querySelector(`[data-nav="${f}"]:not([disabled])`); b && b.focus(); } }
 }
 function goDay(d, dir){
@@ -1623,12 +1870,14 @@ function setTab(t, keep){
   if (t==='jour') { renderDay(0); }
   if (t==='semaine') renderWeek(0);
   if (t==='examens') renderExams();
+  if (t==='sante') renderSante();
   const v = $('#v-'+t);
   if (prev !== t) v.animate(reduce.matches ? [{opacity:0},{opacity:1}] : [{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}], {duration:reduce.matches?150:300, easing:'cubic-bezier(0.25,1,0.5,1)'});
   scrollTo(0, keep ? 0 : (S.scroll[t]||0)); onScroll();
 }
 function goToday(){
-  NOW = nowZ(); S.day = NOW.date; S.week = clampW(monday(NOW.date));
+  NOW = nowZ(); S.day = NOW.date; S.week = clampW(monday(NOW.date)); S.hday = NOW.date;
+  if (S.tab === 'sante') { renderSante(); window.scrollTo({top:0, behavior: reduce.matches?'auto':'smooth'}); return; }
   if (S.tab !== 'jour') setTab('jour', true); else { renderDay(0); window.scrollTo({top:0, behavior: reduce.matches?'auto':'smooth'}); }
 }
 
@@ -1918,6 +2167,10 @@ const ACTS = {
     let n = 0; ids.forEach(id => { const i = ITEMS[id], f = i && freeSlot(i); if (f) { moveTo(id, f.date, f.s, true); n++; } });
     toast(n === ids.length ? `${plural(n, 'bloc')} reporté${n>1?'s':''}` : `${n} sur ${ids.length} reportés : pas de place pour le reste avant l’examen`); haptic();
   },
+  hday(el){ goHday(el.dataset.d); },
+  'w-del'(el){ hSet('w', el.dataset.d, null); renderSante(); toast('Pesée supprimée'); },
+  'h-export': hExport,
+  'h-import'(){ const f = $('#hFile'); if (f) f.click(); },
 };
 document.addEventListener('click', e => {
   const t = e.target;
@@ -1930,7 +2183,7 @@ document.addEventListener('click', e => {
   const tb = t.closest('[data-tab]');
   if (tb) {
     if (tb.dataset.tab !== S.tab) setTab(tb.dataset.tab);
-    else if (S.tab==='jour' && S.day !== NOW.date) goToday();   // retoucher l'onglet ramène à aujourd'hui, puis en haut
+    else if ((S.tab==='jour' && S.day !== NOW.date) || (S.tab==='sante' && S.hday !== NOW.date)) goToday();   // retoucher l'onglet ramène à aujourd'hui, puis en haut
     else scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
     return;
   }
@@ -1941,6 +2194,8 @@ document.addEventListener('click', e => {
   if (a==='dnext') goDay(nextDay(S.day), 1);
   if (a==='wprev') goWeek(addD(S.week,-7), -1);
   if (a==='wnext') goWeek(addD(S.week,7), 1);
+  if (a==='hprev') goHday(addD(S.hday,-1));
+  if (a==='hnext') goHday(addD(S.hday,1));
 });
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.late')) S.lateOpen = e.target.open; }, true);
 const prevDay = d => d > LAST ? LAST : d <= FIRST ? d : addD(d,-1);
@@ -1953,8 +2208,8 @@ swipeable($('#dayBody'), () => goDay(prevDay(S.day), -1), () => goDay(nextDay(S.
 swipeable($('#weekBody'), () => goWeek(addD(S.week,-7), -1), () => goWeek(addD(S.week,7), 1));
 addEventListener('keydown', e => {
   if (sheetId || focusOn || e.metaKey || e.ctrlKey || e.altKey || (e.target.closest && e.target.closest('textarea,input'))) return;
-  if (e.key==='ArrowLeft') S.tab==='jour' ? goDay(prevDay(S.day),-1) : S.tab==='semaine' && goWeek(addD(S.week,-7),-1);
-  if (e.key==='ArrowRight') S.tab==='jour' ? goDay(nextDay(S.day),1) : S.tab==='semaine' && goWeek(addD(S.week,7),1);
+  if (e.key==='ArrowLeft') S.tab==='jour' ? goDay(prevDay(S.day),-1) : S.tab==='semaine' ? goWeek(addD(S.week,-7),-1) : S.tab==='sante' && goHday(addD(S.hday,-1));
+  if (e.key==='ArrowRight') S.tab==='jour' ? goDay(nextDay(S.day),1) : S.tab==='semaine' ? goWeek(addD(S.week,7),1) : S.tab==='sante' && goHday(addD(S.hday,1));
   if (e.key==='t') goToday();
 });
 
@@ -1968,7 +2223,7 @@ function tick(){
   lastMin = mi;
   phaseWatch(); if (focusOn) paintFocus();
   if (newMin) wakeSync();
-  if (NOW.date !== prevDate) { if (S.day === prevDate) S.day = NOW.date; if (S.week === clampW(monday(prevDate))) S.week = clampW(monday(NOW.date)); markStrip(false); setTab(S.tab, true); return; }
+  if (NOW.date !== prevDate) { if (S.day === prevDate) S.day = NOW.date; if (S.hday === prevDate) S.hday = NOW.date; if (S.week === clampW(monday(prevDate))) S.week = clampW(monday(NOW.date)); markStrip(false); setTab(S.tab, true); return; }
   if (S.tab==='examens') { NOW.wall >= exNext ? renderExams() : tickExams(); return; }
   if (S.tab!=='jour' || S.day!==NOW.date || !DAYS[NOW.date] || !paneNow('.a-now')) return;   // hors période : on laisse l'écran « rien de prévu »
   const s = nowState(), key = keyOf(s);
