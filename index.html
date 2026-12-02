@@ -333,6 +333,16 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .sync p{margin:4px 0 0}
 .sync textarea{display:block;width:100%;height:88px;margin:12px 0 0;padding:10px 12px;border:0;border-radius:12px;background:var(--card2);color:var(--ink);font:16px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;resize:none;-webkit-user-select:text;user-select:text}
 .sync-n{min-height:18px;font-size:13px}
+.sync input{display:block;width:100%;margin:12px 0 0;padding:10px 12px;border:0;border-radius:12px;background:var(--card2);color:var(--ink);font:16px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;-webkit-user-select:text;user-select:text}
+.sync ol{margin:8px 0 0;padding-left:20px}
+.sync a{color:var(--accent)}
+.sync .st{display:flex;align-items:center;gap:8px;margin:8px 0 0;color:var(--ink)}
+.sync .st[hidden]{display:none}
+.sync .st i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ink3)}
+.sync .st.ok i{background:var(--green)}
+.sync .st.err i{background:var(--red)}
+.sync details.man{margin-top:14px;border-top:.5px solid var(--sep);padding-top:10px}
+.sync details.man summary{cursor:pointer;color:var(--ink);font-weight:500;min-height:32px;display:flex;align-items:center}
 
 /* onglets */
 .tabs{position:fixed;z-index:20;left:0;right:0;bottom:0;padding-bottom:var(--sab);box-shadow:0 -.5px 0 var(--sep)}
@@ -885,10 +895,12 @@ const isWork = i => (i.type==='revision' || i.type==='prog') && i.dur;
 const isStudy = i => !i.auto && !i.opt && i.dur && (i.type==='revision' || i.type==='prog' || i.type==='exos');
 
 /* ============================== stockage ============================== */
-const KEY = 'planning-revisions.fait.v1', KEYUI = 'planning-revisions.ui.v1';
-let done = new Set(), saveWarned = false;
+const KEY = 'planning-revisions.fait.v1', KEYUI = 'planning-revisions.ui.v1', KEYTS = 'planning-revisions.stamps.v1';
+let done = new Set(), saveWarned = false, stamps = {};   // stamps[id] = [coché 0/1, heure du changement] : sert à fusionner entre appareils
 try { const raw = localStorage.getItem(KEY); if (raw) { const a = JSON.parse(raw); if (Array.isArray(a)) done = new Set(a); } } catch(e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch(e) { if (!saveWarned) { saveWarned = true; toast('Progression non enregistrée sur cet appareil'); } } };
+try { stamps = JSON.parse(localStorage.getItem(KEYTS) || '{}') || {}; } catch(e) { stamps = {}; }
+const mark = (id, on) => { stamps[id] = [on ? 1 : 0, Date.now()]; };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done])); localStorage.setItem(KEYTS, JSON.stringify(stamps)); } catch(e) { if (!saveWarned) { saveWarned = true; toast('Progression non enregistrée sur cet appareil'); } } };
 let ui = {}; try { ui = JSON.parse(localStorage.getItem(KEYUI) || '{}') || {}; } catch(e) { ui = {}; }
 const saveUi = () => { try { localStorage.setItem(KEYUI, JSON.stringify({ tab:S.tab, ts:Date.now(), pomo:ui.pomo, wake:!!ui.wake })); } catch(e) {} };
 
@@ -904,6 +916,8 @@ function resolveId(id){
 {
   let changed = false;
   [...done].forEach(id => { if (ITEMS[id]) return; changed = true; done.delete(id); const n = resolveId(id); if (n) done.add(n); });
+  Object.keys(stamps).forEach(id => { if (ITEMS[id] && Array.isArray(stamps[id])) return; changed = true; const n = resolveId(id), v = stamps[id]; delete stamps[id]; if (n && Array.isArray(v) && !(stamps[n] && stamps[n][1] > v[1])) stamps[n] = v; });
+  done.forEach(id => { if (!stamps[id]) { stamps[id] = [1, 0]; changed = true; } });   // coches d'avant la synchro : heure 0, tout changement plus récent l'emporte
   if (changed) save();
 }
 
@@ -1233,10 +1247,11 @@ function renderExams(){
   }).join('');
   const session = `<p class="sec">Toute la session</p><div class="sumrow">${sumHTML(statsOf(ORDER), 'ssalle', 'srev')}</div>`;
   const rules = `<div class="card rules"><b>Règles fixes.</b> Réveil ${hh(REGLES.reveil)} (${hh(REGLES.reveilWeekend)} le week-end), et toujours 1 h avant de partir, avec 15 min de trajet jusqu'au campus. Mélatonine 30 min avant le coucher, puis plus d'écrans. Au lit ${hh(REGLES.coucher)} (${hh(REGLES.coucherVeilleWeekend)} les veilles de week-end), soit environ 7 h 30 de sommeil. Révisions en pomodoro ${REGLES.pomodoro.join('/')}, examens blancs d'une traite. Pas de révision après ${hh(REGLES.finRevision)}. Services McDo en plus possibles après le 3 janvier : 2 ou 3 par semaine au maximum, jamais la veille d'un examen.</div>`;
-  const sync = `<div class="card sync"><b>La même progression sur tous tes appareils</b><p>Les coches restent sur l'appareil où tu les fais. Copie ta progression ici, puis colle-la dans l'app sur l'autre appareil : les coches s'ajoutent, rien n'est décoché.</p>
+  const sync = `<div class="card sync"><b>La même progression sur tous tes appareils</b><div id="syncAuto">${syncAutoHTML()}</div>
+    <details class="man"><summary>Copier / coller à la main</summary><p>Copie ta progression ici, puis colle-la dans l'app sur l'autre appareil : les coches s'ajoutent, rien n'est décoché.</p>
     <div class="acts"><button class="minib" data-act="export">Copier ma progression</button><button class="minib" data-act="import-show" aria-expanded="false" aria-controls="syncBox">Coller une progression</button></div>
     <div id="syncBox" hidden><textarea id="syncTxt" aria-label="Progression copiée depuis un autre appareil" placeholder="Colle ici le texte copié sur l'autre appareil" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="acts"><button class="minib" data-act="import">Importer</button></div></div>
-    <p class="sync-n" id="syncNote" role="status"></p></div>`;
+    <p class="sync-n" id="syncNote" role="status"></p></details></div>`;
   const el = $('#exBody'); el.innerHTML = `<div class="fadein">${hero}<div class="exl">${cards}</div>${session}${rules}${sync}</div>`;
   tickExams(); grow(el); chrome();
 }
@@ -1259,11 +1274,154 @@ function importDone(){
   const ta = $('#syncTxt'), raw = (ta.value || '').trim(); let arr = null;
   try { arr = JSON.parse(raw.slice(raw.indexOf('['))); } catch(e) {}
   if (!Array.isArray(arr)) { syncNote('Ce texte n’est pas une progression copiée depuis l’app.'); return; }
-  let n = 0; arr.forEach(x => { const id = resolveId(String(x)); if (id && !done.has(id)) { done.add(id); n++; } });
-  if (n) save();
+  let n = 0; arr.forEach(x => { const id = resolveId(String(x)); if (id && !done.has(id)) { done.add(id); mark(id, true); n++; } });
+  if (n) { save(); syncSoon(); }
   renderExams();
   syncNote(n ? `${plural(n, 'coche')} ajoutée${n>1?'s':''} sur cet appareil.` : 'Rien de nouveau : cet appareil était déjà à jour.');
 }
+
+
+/* ============================== synchro automatique ==============================
+   Deux chemins, selon le lien ouvert :
+   - dans Claude (lien claude.ai) : la base de l'artifact, rangée sous ton compte, privée ; rien à régler ;
+   - ailleurs (GitHub Pages) : un Gist GitHub secret, avec un jeton qui n'a que le droit « Gists ».
+   Chaque coche porte l'heure de son dernier changement : à la fusion, le changement le plus récent gagne,
+   donc décocher sur un appareil décoche partout. Le pomodoro relancé suit le même principe. */
+const KEYGH = 'planning-revisions.gist.v1', GFILE = 'planning-revisions-sync.json';
+let GHS = {}; try { GHS = JSON.parse(localStorage.getItem(KEYGH) || '{}') || {}; } catch(e) { GHS = {}; }
+const SY = { mode: window.claude && typeof window.claude.use === 'function' ? 'claude-wait' : 'gh', state:'off', msg:'', last:0, busy:false, again:false, t:null, push:null };
+
+function payload(){
+  const items = Object.keys(stamps).filter(id => ITEMS[id]).map(id => [id, stamps[id][0], stamps[id][1]]);
+  return { v:1, items, pomo: ui.pomo && ui.pomo.t ? ui.pomo : null };
+}
+/* fusionne l'état distant ; renvoie true s'il faut renvoyer l'état local (plus récent ou plus complet) */
+function mergeRemote(r){
+  const ch = []; let push = !r, pomoCh = false; const seen = new Set();
+  (r && Array.isArray(r.items) ? r.items : []).forEach(x => {
+    if (!Array.isArray(x)) return;
+    const id = resolveId(String(x[0])); if (!id) return;
+    const v = x[1] ? 1 : 0, t = +x[2] || 0, l = stamps[id];
+    seen.add(id);
+    if (!l || t > l[1] || (t === l[1] && v > l[0])) {
+      stamps[id] = [v, t];
+      if (v !== (done.has(id) ? 1 : 0)) { v ? done.add(id) : done.delete(id); ch.push([id, !!v]); }
+      if (String(x[0]) !== id) push = true;
+    } else if (t < l[1] || v !== l[0]) push = true;
+  });
+  Object.keys(stamps).forEach(id => { if (ITEMS[id] && !seen.has(id)) push = true; });
+  const rp = r && r.pomo, lt = (ui.pomo && ui.pomo.t) || 0, rt = (rp && +rp.t) || 0;
+  if (rt > lt && ITEMS[rp.id]) { ui.pomo = { id:rp.id, o:+rp.o, t:rt }; pomoCh = true; }
+  else if (lt > rt) push = true;
+  if (ch.length) save();
+  if (pomoCh) saveUi();
+  if (ch.length || pomoCh) {
+    ch.forEach(([id, on]) => paintDone(id, on));
+    updateStats(); if (S.tab === 'jour') { refreshLate(); refreshNow(); }
+    if (ch.length) toast(`${plural(ch.length, 'changement')} reçu${ch.length > 1 ? 's' : ''} d’un autre appareil`);
+  }
+  return push;
+}
+
+function setSync(state, msg){ SY.state = state; SY.msg = msg || ''; if (state === 'ok') SY.last = Date.now(); paintSync(); }
+function paintSync(force){
+  const el = $('#syncAuto'); if (!el) return;
+  const st = $('#syncSt');
+  if (!force && st && el.contains(document.activeElement)) st.outerHTML = stLine();   // ne pas effacer un jeton en cours de saisie
+  else el.innerHTML = syncAutoHTML();
+}
+function stLine(){
+  const cls = SY.state === 'ok' ? 'ok' : SY.state === 'err' ? 'err' : '';
+  const t = SY.state === 'ok' ? `Synchro automatique active · à jour à ${new Date(SY.last).toLocaleTimeString('fr-CH', {hour:'2-digit', minute:'2-digit', timeZone:'Europe/Zurich'})}`
+    : SY.state === 'err' ? (SY.msg || 'Synchro en pause') : SY.state === 'run' ? 'Synchronisation…' : (SY.msg || '');
+  return `<p class="st ${cls}" id="syncSt" role="status"${t ? '' : ' hidden'}><i aria-hidden="true"></i><span>${esc(t)}</span></p>`;
+}
+function syncAutoHTML(){
+  if (SY.mode === 'claude-wait') return `<p>Connexion à ton compte Claude…</p>`;
+  if (SY.mode === 'claude') return `<p>Tes coches et ton pomodoro sont enregistrés dans ton compte Claude et suivent sur l’iPhone, l’iPad et le Mac, à condition d’ouvrir l’app par ce même lien Claude.</p>${stLine()}`;
+  if (GHS.token && GHS.id) return `<p>Tes coches et ton pomodoro sont enregistrés dans un Gist secret de ton compte GitHub. Fais la même activation une fois sur chaque appareil.</p>${stLine()}
+    <div class="acts"><button class="minib" data-act="sync-now">Synchroniser maintenant</button><button class="minib" data-act="gh-off">Arrêter sur cet appareil</button></div>`;
+  return `<p>Pour que tout se synchronise tout seul, active la synchro une fois sur chaque appareil :</p>
+    <ol><li>Crée un <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">jeton GitHub</a> : nom « Planning », expiration après le 22 janvier, puis dans « Account permissions », mets « Gists » sur « Read and write ». Rien d’autre.</li>
+    <li>Colle-le ici et touche Activer. Garde-le dans tes notes pour l’iPad et l’iPhone.</li></ol>
+    <input id="ghTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="Jeton GitHub">
+    <div class="acts"><button class="minib" data-act="gh-on">Activer</button></div>${stLine()}`;
+}
+
+/* --- GitHub Gist --- */
+async function ghFetch(path, opt){
+  opt = opt || {};
+  const r = await fetch('https://api.github.com' + path, { method: opt.method || 'GET', cache:'no-store', body: opt.body,
+    headers: Object.assign({ Accept:'application/vnd.github+json', Authorization:'Bearer ' + (opt.token || GHS.token) }, opt.body ? {'Content-Type':'application/json'} : {}) });
+  if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+async function ghFindOrCreate(token){
+  for (let p = 1; p <= 5; p++) {
+    const l = await ghFetch(`/gists?per_page=100&page=${p}`, {token});
+    const g = l.find(g => g.files && g.files[GFILE]); if (g) return g.id;
+    if (l.length < 100) break;
+  }
+  const g = await ghFetch('/gists', { token, method:'POST', body: JSON.stringify({ description:'Planning révisions : progression synchronisée entre appareils', public:false, files:{ [GFILE]:{ content: JSON.stringify(payload()) } } }) });
+  return g.id;
+}
+async function ghRead(){
+  const g = await ghFetch('/gists/' + GHS.id), f = g.files && g.files[GFILE];
+  if (!f) return null;
+  let txt = f.content;
+  if (f.truncated) txt = await (await fetch(f.raw_url, {cache:'no-store'})).text();
+  try { return JSON.parse(txt); } catch(e) { return null; }
+}
+const ghErr = e => e.status === 401 ? 'Jeton refusé par GitHub (expiré ou mal copié). Arrête la synchro puis colle un nouveau jeton.'
+  : e.status === 403 || e.status === 404 ? 'Le jeton n’a pas le droit « Gists : Read and write », ou le Gist a été supprimé.'
+  : navigator.onLine === false ? 'Hors ligne : la synchro reprendra au retour du réseau.' : 'GitHub ne répond pas, nouvel essai dans une minute.';
+async function ghConnect(){
+  const inp = $('#ghTok'), token = (inp && inp.value || '').trim();
+  if (!/^(github_pat_|ghp_)\w+$/.test(token)) { setSync('err', 'Ce n’est pas un jeton GitHub : il commence par github_pat_.'); return; }
+  setSync('run');
+  try {
+    const id = await ghFindOrCreate(token);
+    GHS = { token, id }; try { localStorage.setItem(KEYGH, JSON.stringify(GHS)); } catch(e) {}
+    await syncNow(true); paintSync(true);
+    if (SY.state === 'ok') toast('Synchro activée sur cet appareil');
+  } catch(e) { setSync('err', e.status === 401 ? 'GitHub refuse ce jeton : vérifie qu’il est bien copié en entier et pas expiré.' : ghErr(e)); }
+}
+async function ghCycle(){
+  const r = await ghRead();
+  if (mergeRemote(r)) await ghFetch('/gists/' + GHS.id, { method:'PATCH', body: JSON.stringify({ files:{ [GFILE]:{ content: JSON.stringify(payload()) } } }) });
+}
+
+/* --- compte Claude (base de l'artifact) --- */
+async function claudeStart(){
+  let db = null, user = null, uid = null;
+  try { [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); uid = user && await user.id(); } catch(e) {}
+  if (!db || !uid) { SY.mode = 'gh'; paintSync(); syncNow(); return; }   // pas de base ici (déconnecté, aperçu) : on retombe sur GitHub
+  SY.mode = 'claude'; setSync('run');
+  const ref = db.collection('data/users/' + uid).doc('progress');
+  SY.push = () => ref.set({ state: JSON.stringify(payload()), at: Date.now() });
+  const fail = setTimeout(() => setSync('err', 'Le compte Claude ne répond pas : tes coches restent sur cet appareil et partiront plus tard.'), 10000);
+  ref.onSnapshot(snap => {
+    clearTimeout(fail);
+    if (snap.metadata && snap.metadata.hasPendingWrites) return;
+    let r = null; try { r = snap.exists ? JSON.parse(snap.data().state) : null; } catch(e) {}
+    if (mergeRemote(r)) syncSoon(0); else setSync('ok');
+  }, e => { clearTimeout(fail); setSync('err', e && e.code === 'not_granted' ? 'Synchro refusée : autorise l’accès aux données dans le menu de l’artifact.' : 'Synchro en pause, nouvel essai plus tard.'); });
+}
+
+/* --- moteur commun --- */
+async function syncNow(manual){
+  if (SY.mode === 'claude-wait') return;
+  if (SY.mode === 'gh' && !(GHS.token && GHS.id)) return;
+  if (SY.busy) { SY.again = true; return; }
+  SY.busy = true; if (manual) setSync('run');
+  try {
+    if (SY.mode === 'claude') await SY.push(); else await ghCycle();
+    setSync('ok');
+  } catch(e) { setSync('err', SY.mode === 'gh' ? ghErr(e) : 'Synchro en pause, nouvel essai plus tard.'); }
+  SY.busy = false;
+  if (SY.again) { SY.again = false; syncSoon(); }
+}
+function syncSoon(ms){ clearTimeout(SY.t); SY.t = setTimeout(syncNow, ms == null ? 1500 : ms); }
 
 /* ============================== transitions ============================== */
 let dragDx = 0;
@@ -1350,15 +1508,18 @@ function goToday(){
 function toggle(id){
   if (!ITEMS[id]) return;
   const on = !done.has(id);
-  on ? done.add(id) : done.delete(id); save();
+  on ? done.add(id) : done.delete(id); mark(id, on); save(); syncSoon();
   if (on) haptic();
+  paintDone(id, on);
+  updateStats();
+}
+function paintDone(id, on){
   document.querySelectorAll('[data-id]').forEach(el => {
     if (el.dataset.id !== id) return;
     el.classList.toggle('done', on);
     el.querySelectorAll('.chk[aria-pressed],.bigbtn[aria-pressed]').forEach(b => { if (b.closest('[data-id]') === el) b.setAttribute('aria-pressed', on); });
   });
   const note = $('#shNote'); if (note && sheetId === id) note.textContent = on ? 'Bien joué.' : '';
-  updateStats();
 }
 
 /* ============================== feuille ============================== */
@@ -1429,7 +1590,7 @@ const ACTS = {
   jump(){ const nl = $('#nowline'); if (nl) nl.scrollIntoView({ block:'center', behavior: reduce.matches ? 'auto' : 'smooth' }); },
   'pomo-restart'(){
     const s = nowState(); if (!(s.kind==='block' && isPomo(s.it))) return;
-    ui.pomo = { id:s.it.id, o:NOW.min }; saveUi(); refreshNow();
+    ui.pomo = { id:s.it.id, o:NOW.min, t:Date.now() }; saveUi(); syncSoon(); refreshNow();
     toast(`Focus relancé à ${fT(Math.floor(NOW.min))}`); say('Focus relancé');
   },
   wake(el){
@@ -1439,12 +1600,15 @@ const ACTS = {
   export: exportDone,
   'import-show'(){ const box = $('#syncBox'); showSync(box.hidden); if (!box.hidden) { syncNote(''); $('#syncTxt').focus(); } },
   import: importDone,
+  'gh-on': ghConnect,
+  'gh-off'(){ if (!confirm('Arrêter la synchro automatique sur cet appareil ? Tes coches restent ici et sur les autres appareils.')) return; GHS = {}; try { localStorage.removeItem(KEYGH); } catch(e) {} SY.state = 'off'; SY.msg = ''; paintSync(true); },
+  'sync-now'(){ syncNow(true); },
 };
 document.addEventListener('click', e => {
   const t = e.target;
   const act = t.closest('[data-act]');
   if (act) { const f = ACTS[act.dataset.act]; if (f) f(act); return; }
-  if (t.closest('summary,textarea')) return;
+  if (t.closest('summary,textarea,input')) return;
   const op = t.closest('[data-open]'); if (op) { openSheet(op.dataset.id); return; }
   const dy = t.closest('[data-day]');
   if (dy) { const d = dy.dataset.day; const dir = d > S.day ? 1 : -1; if (S.tab!=='jour') { S.day = d; setTab('jour', true); } else goDay(d, dir); return; }
@@ -1513,6 +1677,10 @@ buildStrip();
 setTab(S.tab, true);
 requestAnimationFrame(() => markStrip(false));
 wakeSync();
+if (SY.mode === 'claude-wait') claudeStart(); else syncNow();
+setInterval(() => { if (!document.hidden && SY.mode === 'gh') syncNow(); }, 45000);   // GitHub ne prévient pas : on relève toutes les 45 s
+document.addEventListener('visibilitychange', () => { if (!document.hidden && SY.mode === 'gh') syncNow(); else if (document.hidden) { clearTimeout(SY.t); syncNow(); } });
+addEventListener('online', () => syncNow());
 }
 </script>
 </body>
