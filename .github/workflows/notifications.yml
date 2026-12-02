@@ -1,0 +1,26 @@
+# Envoie les rappels du planning (notifications push sur l'iPhone / l'iPad).
+# La liste des rappels est écrite par l'app dans le Gist de synchro ; ici on envoie ceux qui arrivent à échéance.
+# Secret à ajouter une fois : GIST_TOKEN = le même jeton GitHub (droit « Gists : Read and write ») que dans l'app.
+name: Notifications
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: notifications
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-audit --no-fund web-push@3.6.7
+      - run: node .github/scripts/notifications.mjs
+        env:
+          GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
