@@ -219,6 +219,10 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .bed .i{color:var(--ink2)}
 .bed b{display:block;color:var(--ink);font-weight:600;font-size:0.9412rem}
 .bed small{display:block;font-size:0.7647rem;margin-top:2px}
+.bed>div{flex:1;min-width:0}
+.bed .chk{margin:-10px -12px -10px 0}
+.bed.done b{color:var(--ink2)}
+.bedw{display:grid;gap:16px}
 
 /* à rattraper */
 .late{overflow:hidden}
@@ -542,6 +546,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .trk .tx{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:6px 0}
 .trk .tx small{font-size:0.7647rem;color:var(--ink2)}
 .trk .chk{margin-right:-2px}
+.hsel{flex:0 1 auto;max-width:50%;min-height:34px;margin:5px 16px 5px 0;padding:4px 10px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);font-family:inherit;font-size:max(16px,0.9412rem)}
 .kv div small{display:block;font-size:0.7059rem;color:var(--ink2);margin-top:2px;line-height:1.3}
 .wkv{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:744px){.wkv{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -631,6 +636,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-pill" viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.8 6.8l2 2M15.2 15.2l2 2M6.8 17.2l2-2M15.2 8.8l2-2"/></symbol>
 </svg>
@@ -1522,11 +1528,11 @@ function dayHTML(date){
   const isT = date === NOW.date;
   const top = isT ? nowCardHTML() + eveHTML() : daySummaryHTML(day);
   const opt = day.opts.length ? `<div class="a-opt"><p class="sec" style="margin-top:8px;display:flex;gap:6px;align-items:center"><svg class="i" style="width:16px;height:16px" aria-hidden="true"><use href="#i-spark"/></svg>Si tu as le temps et la motivation</p><div class="group optgrp">${day.opts.map(o => `<div class="row opt tap${dn(o.id)}" data-id="${esc(o.id)}" data-act="chk">${chk(o)}<span class="rt strike">${esc(o.titre)}</span></div>`).join('')}</div></div>` : '';
-  const bed = bedOf(date), wake = wakeOf(addD(date,1));
+  const bed = bedOf(date), wake = wakeOf(addD(date,1)), mel = day.timed.find(i => i.auto === 'melatonine');
   const bedC = bed == null
     ? `<div class="a-bed card bed"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><div><b class="num">Soirée de fête, réveil ${hh(fT(wake))} demain</b><small>Pas d'heure de coucher fixée ce soir.</small></div></div>`
-    : `<div class="a-bed card bed"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><div><b class="num">Mélatonine ${hh(fT(bed-REGLES.melatonine))}, au lit ${hh(fT(bed))}</b><small>Réveil ${hh(fT(wake))} demain${DAYS[addD(date,1)]&&DAYS[addD(date,1)].depart?`, départ ${hh(fT(DAYS[addD(date,1)].depart))}`:''}. Plus d'écrans après la mélatonine, pas de révision après ${hh(REGLES.finRevision)}.</small></div></div>`;
-  return `<div class="daygrid"><div class="colA"><div class="a-now">${top}</div>${isT?`<div class="a-late">${lateHTML()}</div>`:''}${opt}${bedC}</div><div class="a-tl">${tlCardHTML(day)}</div></div>`;
+    : `<div class="card bed${mel ? dn(mel.id) : ''}"${mel ? ` data-id="${esc(mel.id)}"` : ''} style="--c:var(--green);--k:var(--onc)"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><div><b class="num">Mélatonine ${hh(fT(bed-REGLES.melatonine))}, au lit ${hh(fT(bed))}</b><small>Réveil ${hh(fT(wake))} demain${DAYS[addD(date,1)]&&DAYS[addD(date,1)].depart?`, départ ${hh(fT(DAYS[addD(date,1)].depart))}`:''}. Plus d'écrans après la mélatonine, pas de révision après ${hh(REGLES.finRevision)}.</small></div>${mel ? chk(mel) : ''}</div>`;
+  return `<div class="daygrid"><div class="colA"><div class="a-now">${top}</div>${isT?`<div class="a-late">${lateHTML()}</div>`:''}${opt}<div class="a-bed bedw">${bedC.replace('a-bed card', 'card')}${creaCardHTML(date)}</div></div><div class="a-tl">${tlCardHTML(day)}</div></div>`;
 }
 function renderDay(dir){
   $('#dTitle').textContent = longDate(S.day);
@@ -1830,7 +1836,9 @@ async function makeVapid(){
 function pushPlan(){
   const off = Math.round((NOW.wall - Date.now())/9e5)*9e5, at = (d, m) => pD(d).getTime() + m*6e4 - off, out = [];
   for (let k = 0; k < 7; k++) {
-    const d = addD(NOW.date, k), day = DAYS[d]; if (!day) continue;
+    const d = addD(NOW.date, k), day = DAYS[d], ct = creaAt(d);
+    if (ct != null && hGet('c', d) !== 1) out.push([at(d, ct), 'Créatine prise ?', 'Touche pour la cocher.', d + '|crea']);
+    if (!day) continue;
     const work = day.timed.filter(isStudy).reduce((t,i) => t + i.dur, 0), first = day.timed.find(i => !i.auto), ex = day.items.find(i => i.type === 'examen' && i.dur);
     out.push([at(d, day.wake), ex ? `Jour d’examen : ${ex.titre}` : 'Bonjour !', ex ? `À ${fT(ex.s)}. Tu es prêt, fais-toi confiance.` : first ? `${work ? fDur(work) + ' de travail aujourd’hui. ' : ''}Premier bloc à ${fT(first.s)} : ${first.titre}` : 'Rien de prévu aujourd’hui, profite.', d + '|reveil']);
     if (day.depart != null) { const c = day.timed.find(onCampus); out.push([at(d, day.depart - 10), 'Départ dans 10 min', `${c ? c.titre + ' à ' + fT(c.s) : 'Campus'}`, d + '|depart']); }
@@ -1899,8 +1907,8 @@ function notifHTML(){
   if (SY.mode === 'claude' || SY.mode === 'claude-wait') t = 'Les rappels marchent avec l’app installée depuis alexy2108.github.io/planning-revisions : ouvre ce lien dans Safari, puis Partager > Sur l’écran d’accueil.';
   else if (!pushOK()) t = isIOS && !isStandalone() ? 'Ajoute d’abord l’app à l’écran d’accueil (Partager > Sur l’écran d’accueil), puis ouvre-la depuis l’icône.' : 'Ce navigateur ne gère pas les notifications.';
   else if (!(GHS.token && GHS.id)) t = 'Active d’abord la synchro GitHub juste au-dessus : les rappels passent par ton Gist.';
-  else if (pushMe) { t = 'Activées sur cet appareil : réveil, départ, début de chaque bloc, bilan du soir, mélatonine et veille d’examen. Elles peuvent arriver jusqu’à 10 min en retard.'; acts = '<button class="minib" data-act="push-test">Tester</button><button class="minib" data-act="push-off">Couper sur cet appareil</button>'; }
-  else { t = 'Un rappel au réveil, au départ, au début de chaque bloc, pour le bilan du soir et la mélatonine, même quand l’app est fermée.'; acts = '<button class="minib" data-act="push-on">Activer les notifications</button>'; }
+  else if (pushMe) { t = 'Activées sur cet appareil : réveil, départ, début de chaque bloc, bilan du soir, mélatonine, créatine et veille d’examen. Elles peuvent arriver jusqu’à 10 min en retard.'; acts = '<button class="minib" data-act="push-test">Tester</button><button class="minib" data-act="push-off">Couper sur cet appareil</button>'; }
+  else { t = 'Un rappel au réveil, au départ, au début de chaque bloc, pour le bilan du soir, la mélatonine et la créatine, même quand l’app est fermée.'; acts = '<button class="minib" data-act="push-on">Activer les notifications</button>'; }
   return `<b>Notifications</b><p>${t}</p>${acts ? `<div class="acts">${acts}</div>` : ''}<p class="sync-n" id="pushNote" role="status"></p>`;
 }
 function paintNotif(){ const el = $('#notifBox'); if (el) el.innerHTML = notifHTML(); }
@@ -2100,13 +2108,43 @@ function foodHTML(){
     ${list ? `<div class="hl">${list}</div>` : ''}</div>`;
 }
 
+/* --- créatine : H.c[date] = [1/0, t] ; rappel H.g.creaT = minutes, -1 (ou rien) = à la mélatonine, -2 = pas de rappel --- */
+function creaAt(d){
+  const v = hGet('g', 'creaT');
+  if (v === -2) return null;
+  if (typeof v === 'number' && v >= 0 && v < 1440) return v;
+  const b = bedOf(d); return b != null ? b - REGLES.melatonine : 22*60;
+}
+function creaCardHTML(d){
+  const on = hGet('c', d) === 1, ct = creaAt(d);
+  return `<div class="card bed${on ? ' done' : ''}" data-cd="${d}" style="--c:var(--green);--k:var(--onc)"><svg class="i" aria-hidden="true"><use href="#i-pill"/></svg><div><b class="num">Créatine${ct != null ? `, rappel ${hh(fT(ct))}` : ''}</b><small>${on ? 'Prise, c’est noté.' : 'Ta dose du jour avec un verre d’eau, même les jours sans salle.'}</small></div><button type="button" class="chk" data-act="crea" data-d="${d}" aria-pressed="${on}" aria-label="Créatine prise">${CHK_SVG}</button></div>`;
+}
+function creaPaint(d){ document.querySelectorAll(`[data-cd="${d}"]`).forEach(el => { const n = document.createElement('div'); n.innerHTML = creaCardHTML(d); el.replaceWith(n.firstChild); }); }
+function creaSet(d, on){
+  hSet('c', d, on ? 1 : 0); if (on) haptic();
+  creaPaint(d); if (S.tab === 'sante') renderSante();
+}
+function creaSelHTML(){
+  const v = hGet('g', 'creaT'), cur = typeof v === 'number' ? v : -1, m = bedOf(NOW.date), mt = m != null ? fT(m - REGLES.melatonine) : '22:00';
+  const opts = [[-1, `À la mélatonine (${hh(mt)})`]];
+  for (let t = 17*60; t <= 23*60 + 30; t += 30) opts.push([t, hh(fT(t))]);
+  if (cur >= 0 && !opts.some(o => o[0] === cur)) opts.push([cur, hh(fT(cur))]);
+  opts.push([-2, 'Pas de rappel']);
+  return `<div class="hrow"><label class="tx" for="creaT"><span>Rappel créatine</span></label><select class="hsel num" id="creaT" data-creat>${opts.map(([k, l]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${l}</option>`).join('')}</select></div>`;
+}
+/* toucher la notification « Créatine prise ? » ouvre l'app avec #crea=date (ou lui envoie un message si elle est déjà ouverte) */
+function creaFromNotif(d){
+  if (!/^\d{4}-\d\d-\d\d$/.test(d || '') || d < HFIRST || d > NOW.date) return;
+  if (hGet('c', d) !== 1) creaSet(d, true);
+  toast(d === NOW.date ? 'Créatine cochée pour aujourd’hui' : `Créatine cochée pour ${shortDate(d).toLowerCase()}`);
+}
 /* --- suivi : créatine (H.c[date] = [1/0, t]) et séances de salle, qui sont les blocs « salle » du planning (même coche) --- */
 function trackHTML(){
   const d = S.hday, c = hGet('c', d) === 1, day = DAYS[d], gym = day ? day.items.filter(i => i.type === 'salle') : [];
-  const crea = `<div class="hrow trk${c ? ' done' : ''}" style="--c:var(--green);--k:var(--onc)"><button class="tx" data-act="crea"><span>Créatine prise</span></button><button type="button" class="chk" data-act="crea" aria-pressed="${c}" aria-label="Créatine prise">${CHK_SVG}</button></div>`;
+  const crea = `<div class="hrow trk${c ? ' done' : ''}" style="--c:var(--green);--k:var(--onc)"><button class="tx" data-act="crea" data-d="${d}"><span>Créatine prise</span></button><button type="button" class="chk" data-act="crea" data-d="${d}" aria-pressed="${c}" aria-label="Créatine prise">${CHK_SVG}</button></div>`;
   const rows = gym.map(i => `<div class="hrow trk${dn(i.id)}" data-id="${esc(i.id)}" style="${sty(i.type)}"><button class="tx" data-open data-id="${esc(i.id)}"><span class="strike">${esc(i.titre)}</span><small class="num">${timeTxt(i)}</small></button>${chk(i)}</div>`).join('');
   return `<div class="card"><h2>Suivi du jour</h2><p class="hint">${gym.length ? 'La séance de salle est la même coche que dans le planning.' : day ? 'Pas de salle prévue ce jour-là.' : 'Jour hors du planning : pas de séance prévue.'}</p>
-    <div class="hl">${crea}${rows}</div></div>`;
+    <div class="hl">${crea}${creaSelHTML()}${rows}</div></div>`;
 }
 function weekSanteHTML(){
   const mon = monday(S.hday), days = weekDates(mon), prev = weekDates(addD(mon,-7));
@@ -2153,6 +2191,7 @@ function renderSante(){
 /* données reçues d'un autre appareil : on redessine sauf si une saisie est en cours */
 function hRefresh(){
   updateStats();
+  document.querySelectorAll('[data-cd]').forEach(el => creaPaint(el.dataset.cd));
   if (S.tab !== 'sante') return;
   const a = document.activeElement;
   if (a && a.closest && a.closest('#saBody') && a.matches('input')) return;
@@ -2210,6 +2249,7 @@ document.addEventListener('submit', e => { const f = e.target.closest && e.targe
 document.addEventListener('change', e => {
   const t = e.target; if (!t.closest) return;
   if (t.matches('[data-set]')) setCfg(t);
+  if (t.matches('[data-creat]')) { const v = +t.value; hSet('g', 'creaT', v); renderSante(); document.querySelectorAll('[data-cd]').forEach(el => creaPaint(el.dataset.cd)); toast(v === -2 ? 'Rappel créatine coupé' : `Rappel créatine à ${v === -1 ? 'la mélatonine' : hh(fT(v))}`); }
   else if (t.id === 'hFile' && t.files && t.files[0]) { hImport(t.files[0]); t.value = ''; }
 });
 let rzT = 0;
@@ -2594,7 +2634,7 @@ const ACTS = {
   hday(el){ goHday(el.dataset.d); },
   'w-del'(el){ hSet('w', el.dataset.d, null); renderSante(); toast('Pesée supprimée'); },
   'h-export': hExport,
-  crea(){ const on = hGet('c', S.hday) !== 1; hSet('c', S.hday, on ? 1 : 0); if (on) haptic(); renderSante(); if (on) toast('Créatine notée'); },
+  crea(el){ const d = el.dataset.d || S.hday, on = hGet('c', d) !== 1; creaSet(d, on); if (on) toast('Créatine notée'); },
   'fav-add'(el){ const f = hGet('f', el.dataset.f); if (!okFood(f)) return; addMeal(f); renderSante(); toast(`${f.n} ajouté · ${fN(f.k)} kcal`); },
   'fav-edit'(){ favEdit = !favEdit; renderSante(); },
   'fav-del'(el){ const f = hGet('f', el.dataset.f); hSet('f', el.dataset.f, null); if (!favs().length) favEdit = false; renderSante(); if (f) toast(`Favori « ${f.n} » supprimé`); },
@@ -2680,6 +2720,9 @@ if ((location.protocol === 'https:' && /\.github\.io$/.test(location.hostname)) 
 }
 buildStrip();
 setTab(S.tab, true);
+const creaHash = () => { const m = /^#crea=(\d{4}-\d\d-\d\d)$/.exec(location.hash); if (m) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => creaFromNotif(m[1]), 400); } };
+creaHash(); addEventListener('hashchange', creaHash);
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.crea) creaFromNotif(e.data.crea); });
 requestAnimationFrame(() => markStrip(false));
 showQuote();
 addEventListener('resize', () => { if (quoteOn) quoteFit($('#qtT')); });
