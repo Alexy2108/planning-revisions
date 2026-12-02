@@ -1,6 +1,7 @@
-/* Hors ligne : la page vient du réseau quand il répond (donc toujours à jour),
-   sinon de la dernière copie gardée sur l'appareil. GitHub (synchro) n'est jamais mis en cache. */
-const CACHE = 'planning-revisions-v4';
+/* Ouverture immédiate : la page vient de la copie gardée sur l'appareil, sans attendre le réseau (c'est ce qui laissait un
+   écran vide au lancement). En parallèle, la dernière version est téléchargée et rangée pour la prochaine ouverture ;
+   si elle diffère, la page ouverte est prévenue ({ updated:true }). GitHub (synchro) n'est jamais mis en cache. */
+const CACHE = 'planning-revisions-v5';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -12,19 +13,22 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  const nav = req.mode === 'navigate', key = nav ? './' : req;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    try {
-      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);   // réseau lent (métro) : on n'attend pas plus de 4 s
-      const res = await fetch(req, { cache: 'no-cache', signal: ctl.signal });
-      clearTimeout(t);
-      if (res.ok) cache.put(req.mode === 'navigate' ? './' : req, res.clone());
+    const hit = await cache.match(key, { ignoreSearch: true });
+    const old = nav && hit ? hit.clone() : null;
+    const fresh = (async () => {
+      const res = await fetch(req, { cache: 'no-cache' });
+      if (!res.ok) return res;
+      const copy = res.clone(), cmp = old ? res.clone() : null;
+      await cache.put(key, copy);
+      if (cmp && (await cmp.text()) !== (await old.text())) (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage({ updated: true }));
       return res;
-    } catch (err) {
-      const hit = await cache.match(req.mode === 'navigate' ? './' : req, { ignoreSearch: true });
-      if (hit) return hit;
-      throw err;
-    }
+    })();
+    if (!hit) return fresh;            // première visite : pas encore de copie
+    e.waitUntil(fresh.catch(() => {})); // hors ligne : tant pis, la copie suffit
+    return hit;
   })());
 });
 
