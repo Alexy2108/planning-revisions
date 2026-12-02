@@ -12,17 +12,22 @@ const dir = fm.joinPath(fm.documentsDirectory(), 'planning-motivation');
 if (!fm.fileExists(dir)) fm.createDirectory(dir);
 const cacheFile = fm.joinPath(dir, 'quotes.json'), stateFile = fm.joinPath(dir, 'state.json');
 
+function readJSON(f) {   // null si le fichier n'existe pas encore (premier lancement) ou est illisible
+  if (!fm.fileExists(f)) return null;
+  try { const d = JSON.parse(fm.readString(f)); return d && typeof d === 'object' ? d : null; } catch (e) { return null; }
+}
 async function loadQuotes() {
   try {
     const req = new Request(URL_QUOTES); req.timeoutInterval = 8;
     const d = await req.loadJSON();
     if (d && Array.isArray(d.quotes) && d.quotes.length) { fm.writeString(cacheFile, JSON.stringify(d)); return d.quotes; }
   } catch (e) {}
-  try { return JSON.parse(fm.readString(cacheFile)).quotes; } catch (e) {}   // hors ligne : la dernière liste reçue
+  const c = readJSON(cacheFile);   // hors ligne : la dernière liste reçue
+  if (c && Array.isArray(c.quotes) && c.quotes.length) return c.quotes;
   return [{ t: "You weren't born to be average." }];
 }
 function pick(n) {   // jamais deux fois la même avant d'avoir tout vu
-  let st = {}; try { st = JSON.parse(fm.readString(stateFile)); } catch (e) {}
+  let st = readJSON(stateFile) || {};
   if (!Array.isArray(st.o) || st.o.length !== n || !(st.i < n)) {
     const o = [...Array(n).keys()];
     for (let k = n - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [o[k], o[r]] = [o[r], o[k]]; }
