@@ -409,6 +409,13 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .eve-tm b{display:block;font-size:0.9412rem;font-weight:600}
 .eve-tm small{display:block;font-size:0.7647rem;color:var(--ink2);margin-top:2px}
 
+/* mot de motivation */
+.motiv{padding:16px 44px 16px 20px;background:linear-gradient(135deg,color-mix(in srgb,var(--t-revision) 16%,var(--card)),var(--card))}
+.motiv b{display:block;font-size:1.1765rem;font-weight:700;margin-bottom:4px}
+.motiv p{margin:2px 0 0;font-size:0.8824rem;color:var(--ink)}
+.motiv .mo-tip{margin-top:8px;color:var(--ink2)}
+.mo-x{position:absolute;top:4px;right:4px;width:40px;height:40px;display:grid;place-items:center;font-size:1.2941rem;color:var(--ink2);border-radius:20px}
+
 /* reporter, dans la feuille */
 .sh-sec{font-size:0.7647rem;color:var(--ink2);margin:28px 16px 8px}
 .sh-btn{width:100%;text-align:left;cursor:pointer;align-items:center}
@@ -989,7 +996,7 @@ try { stamps = JSON.parse(localStorage.getItem(KEYTS) || '{}') || {}; } catch(e)
 const mark = (id, on) => { stamps[id] = [on ? 1 : 0, Date.now()]; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done])); localStorage.setItem(KEYTS, JSON.stringify(stamps)); } catch(e) { if (!saveWarned) { saveWarned = true; toast('Progression non enregistrée sur cet appareil'); } } };
 let ui = {}; try { ui = JSON.parse(localStorage.getItem(KEYUI) || '{}') || {}; } catch(e) { ui = {}; }
-const saveUi = () => { try { localStorage.setItem(KEYUI, JSON.stringify({ tab:S.tab, ts:Date.now(), pomo:ui.pomo, wake:!!ui.wake, sound:ui.sound !== false })); } catch(e) {} };
+const saveUi = () => { try { localStorage.setItem(KEYUI, JSON.stringify({ tab:S.tab, ts:Date.now(), pomo:ui.pomo, wake:!!ui.wake, sound:ui.sound !== false, motivT:ui.motivT || 0 })); } catch(e) {} };
 
 function resolveId(id){
   if (ITEMS[id]) return id;
@@ -1238,11 +1245,42 @@ function daySummaryHTML(day){
   const p = all.length ? dn_/all.length : 0;
   return `<div class="card dsum"><div class="txt"><div class="big num" data-txt="dayDone">${dn_} sur ${all.length} fait${dn_>1?'s':''}</div><p>${bits.length ? cap(bits.join(', ')) : 'Journée tranquille'}</p></div>${ring(p, 56, 7, 'var(--accent)', 'day')}</div>`;
 }
+/* mot de motivation : à l'ouverture, au plus une fois toutes les 3 h ; des faits du planning + un conseil */
+const CONSEILS = [
+  'Commence par 5 minutes : le plus dur, c’est de s’asseoir.',
+  'Téléphone dans une autre pièce pendant le focus : ça change tout.',
+  'Refais un exercice sans regarder le corrigé : c’est là qu’on apprend.',
+  'Une erreur trouvée aujourd’hui, c’est un point gagné à l’examen.',
+  'Explique la notion à voix haute comme à un ami : si ça bloque, tu sais quoi revoir.',
+  'Pas besoin d’être motivé pour commencer. La motivation vient en faisant.',
+  'Bois de l’eau, ouvre la fenêtre, et c’est parti pour un focus.',
+  'Un bloc fait à moitié vaut mieux qu’un bloc pas commencé.',
+  'Les examens blancs en conditions réelles, c’est ce qui paie le plus.',
+  'Dormir 7 h 30, c’est aussi réviser : la mémoire se fixe la nuit.',
+  'Après la salle, le cerveau est bien réveillé : profite du bloc suivant.',
+  'Tu n’as pas à tout faire aujourd’hui, juste le prochain bloc.',
+];
+function motivHTML(){
+  if (Date.now() - (ui.motivT || 0) < 3*3600e3) return '';
+  const day = DAYS[NOW.date]; if (!day) return '';
+  ui.motivT = Date.now(); saveUi();
+  const h = Math.floor(NOW.min/60), hello = h < 5 ? 'Encore debout' : h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir';
+  const bits = [];
+  const ex = events().find(x => wall(x.date, x.de) > NOW.wall && x.ex);
+  if (ex) { const n = diffD(NOW.date, ex.date); bits.push(n === 0 ? `Examen de ${esc(ex.titre)} aujourd’hui : tu es prêt, fais-toi confiance.` : n === 1 ? `Examen de ${esc(ex.titre)} demain : on révise léger et on dort bien.` : `Examen de ${esc(ex.titre)} dans ${n} jours.`); }
+  const y = DAYS[addD(NOW.date, -1)];
+  if (y) { const st = y.items.filter(isStudy), d = st.filter(i => done.has(i.id)).length; if (st.length) bits.push(d === st.length ? `Hier, tout était fait. Bravo, continue comme ça.` : d ? `Hier : ${d} bloc${d>1?'s':''} de travail sur ${st.length}. Chaque bloc compte.` : `Hier n’a pas été la journée : aujourd’hui on repart, sans culpabiliser.`); }
+  const work = day.timed.filter(i => isStudy(i) && i.e > NOW.min).reduce((t,i) => t + i.e - Math.max(i.s, NOW.min), 0);
+  if (work) bits.push(`Encore ${fDur(work)} de travail prévu aujourd’hui.`);
+  const tip = CONSEILS[(diffD(FIRST, NOW.date) * 3 + h) % CONSEILS.length];
+  return `<div class="card motiv fadein" id="motiv"><button class="mo-x" data-act="motiv-x" aria-label="Fermer">×</button><b>${hello} !</b>${bits.map(t => `<p>${t}</p>`).join('')}<p class="mo-tip">${tip}</p></div>`;
+}
+
 function dayHTML(date){
   const day = DAYS[date];
   if (!day) { const f = pD(FIRST); return `<div class="daygrid"><div class="a-now">${emptyHTML('Rien de prévu, profite', date < FIRST ? `Le planning commence le ${f.getUTCDate()===1?'1er':f.getUTCDate()} ${MOIS[f.getUTCMonth()]}.` : 'La session est terminée. Bravo !')}</div></div>`; }
   const isT = date === NOW.date;
-  const top = isT ? nowCardHTML() + eveHTML() : daySummaryHTML(day);
+  const top = isT ? motivHTML() + nowCardHTML() + eveHTML() : daySummaryHTML(day);
   const opt = day.opts.length ? `<div class="a-opt"><p class="sec" style="margin-top:8px;display:flex;gap:6px;align-items:center"><svg class="i" style="width:16px;height:16px" aria-hidden="true"><use href="#i-spark"/></svg>Si tu as le temps et la motivation</p><div class="group optgrp">${day.opts.map(o => `<div class="row opt tap${dn(o.id)}" data-id="${esc(o.id)}" data-act="chk">${chk(o)}<span class="rt strike">${esc(o.titre)}</span></div>`).join('')}</div></div>` : '';
   const bed = bedOf(date), wake = wakeOf(addD(date,1));
   const bedC = bed == null
@@ -1367,7 +1405,8 @@ function renderExams(){
     <div class="acts"><button class="minib" data-act="export">Copier ma progression</button><button class="minib" data-act="import-show" aria-expanded="false" aria-controls="syncBox">Coller une progression</button></div>
     <div id="syncBox" hidden><textarea id="syncTxt" aria-label="Progression copiée depuis un autre appareil" placeholder="Colle ici le texte copié sur l'autre appareil" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="acts"><button class="minib" data-act="import">Importer</button></div></div>
     <p class="sync-n" id="syncNote" role="status"></p></details></div>`;
-  const el = $('#exBody'); el.innerHTML = `<div class="fadein">${hero}<div class="exl">${cards}</div>${session}${rules}${sync}</div>`;
+  const notif = `<div class="card sync" id="notifBox">${notifHTML()}</div>`;
+  const el = $('#exBody'); el.innerHTML = `<div class="fadein">${hero}<div class="exl">${cards}</div>${session}${rules}${sync}${notif}</div>`;
   tickExams(); grow(el); chrome();
 }
 function tickExams(){
@@ -1451,7 +1490,7 @@ function mergeRemote(r){
   return push;
 }
 
-function setSync(state, msg){ SY.state = state; SY.msg = msg || ''; if (state === 'ok') SY.last = Date.now(); paintSync(); }
+function setSync(state, msg){ SY.state = state; SY.msg = msg || ''; if (state === 'ok') SY.last = Date.now(); paintSync(); paintNotif(); }
 function paintSync(force){
   const el = $('#syncAuto'); if (!el) return;
   const st = $('#syncSt');
@@ -1493,12 +1532,16 @@ async function ghFindOrCreate(token){
   const g = await ghFetch('/gists', { token, method:'POST', body: JSON.stringify({ description:'Planning révisions : progression synchronisée entre appareils', public:false, files:{ [GFILE]:{ content: JSON.stringify(payload()) } } }) });
   return g.id;
 }
-async function ghRead(){
-  const g = await ghFetch('/gists/' + GHS.id), f = g.files && g.files[GFILE];
+async function ghFile(f){
   if (!f) return null;
   let txt = f.content;
   if (f.truncated) txt = await (await fetch(f.raw_url, {cache:'no-store'})).text();
   try { return JSON.parse(txt); } catch(e) { return null; }
+}
+async function ghRead(){
+  const g = await ghFetch('/gists/' + GHS.id), fs = g.files || {};
+  PUSHR = { push: await ghFile(fs[PFILE]), state: await ghFile(fs[PSTATE]) };
+  return ghFile(fs[GFILE]);
 }
 const ghErr = e => e.status === 401 ? 'Jeton refusé par GitHub (expiré ou mal copié). Arrête la synchro puis colle un nouveau jeton.'
   : e.status === 403 || e.status === 404 ? 'Le jeton n’a pas le droit « Gists : Read and write », ou le Gist a été supprimé.'
@@ -1517,7 +1560,106 @@ async function ghConnect(){
 async function ghCycle(){
   const r = await ghRead();
   if (mergeRemote(r)) await ghFetch('/gists/' + GHS.id, { method:'PATCH', body: JSON.stringify({ files:{ [GFILE]:{ content: JSON.stringify(payload()) } } }) });
+  await pushCycle();
 }
+
+/* ============================== notifications push ==============================
+   Seulement pour l'app installée depuis GitHub Pages (iOS 16.4 ou plus, ajoutée à l'écran d'accueil).
+   L'app range dans le Gist de synchro : la clé d'envoi, l'abonnement de chaque appareil et la liste
+   des rappels des 7 prochains jours. Une action GitHub planifiée (toutes les 5 min, .github/workflows/notifications.yml)
+   lit ce fichier et envoie les rappels arrivés à échéance. Le planning change ? La liste est réécrite. */
+const PFILE = 'planning-revisions-push.json', PSTATE = 'planning-revisions-push-state.json', KEYPUSH = 'planning-revisions.push.v1';
+let PUSHR = null, pushMe = null;
+try { pushMe = JSON.parse(localStorage.getItem(KEYPUSH) || 'null'); } catch(e) { pushMe = null; }
+const savePushMe = () => { try { pushMe ? localStorage.setItem(KEYPUSH, JSON.stringify(pushMe)) : localStorage.removeItem(KEYPUSH); } catch(e) {} };
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u = s => { s = s.replace(/-/g,'+').replace(/_/g,'/'); const b = atob(s + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function makeVapid(){
+  const k = await crypto.subtle.generateKey({ name:'ECDSA', namedCurve:'P-256' }, true, ['sign','verify']);
+  const jwk = await crypto.subtle.exportKey('jwk', k.privateKey), raw = await crypto.subtle.exportKey('raw', k.publicKey);
+  return { pub: b64u(raw), priv: jwk.d };
+}
+/* les rappels du jour et des 6 suivants, en heure absolue (ms) ; les blocs déjà cochés n'en ont pas */
+function pushPlan(){
+  const off = Math.round((NOW.wall - Date.now())/9e5)*9e5, at = (d, m) => pD(d).getTime() + m*6e4 - off, out = [];
+  for (let k = 0; k < 7; k++) {
+    const d = addD(NOW.date, k), day = DAYS[d]; if (!day) continue;
+    const work = day.timed.filter(isStudy).reduce((t,i) => t + i.dur, 0), first = day.timed.find(i => !i.auto), ex = day.items.find(i => i.type === 'examen' && i.dur);
+    out.push([at(d, day.wake), ex ? `Jour d’examen : ${ex.titre}` : 'Bonjour !', ex ? `À ${fT(ex.s)}. Tu es prêt, fais-toi confiance.` : first ? `${work ? fDur(work) + ' de travail aujourd’hui. ' : ''}Premier bloc à ${fT(first.s)} : ${first.titre}` : 'Rien de prévu aujourd’hui, profite.', d + '|reveil']);
+    if (day.depart != null) { const c = day.timed.find(onCampus); out.push([at(d, day.depart - 10), 'Départ dans 10 min', `${c ? c.titre + ' à ' + fT(c.s) : 'Campus'}`, d + '|depart']); }
+    day.timed.forEach(i => {
+      if (i.auto || done.has(i.id) || i.type === 'libre') return;
+      if (i.point) { out.push([at(d, i.s - 120), `Dans 2 h : ${i.titre}`, `À ${fT(i.s)}`, i.id]); return; }
+      if (i.type === 'examen') return;
+      out.push([at(d, i.s), i.titre, `Jusqu’à ${fT(i.e)}${i.blanc ? ', d’une traite, en conditions réelles' : isPomo(i) ? `, pomodoro ${REGLES.pomodoro.join('/')}` : ''}`, i.id]);
+    });
+    if (day.bed != null) {
+      out.push([at(d, day.bed - REGLES.melatonine - 60), 'Bilan du soir', 'Regarde ce qui est fait et reporte le reste. Mélatonine dans 1 h.', d + '|eve']);
+      out.push([at(d, day.bed - REGLES.melatonine), 'Mélatonine, écrans coupés', `Au lit à ${fT(day.bed)}. Bonne nuit !`, d + '|mela']);
+    }
+    const nx = DAYS[addD(d, 1)], exn = nx && nx.items.find(i => i.type === 'examen' && i.dur);
+    if (exn) out.push([at(d, 20*60), `Examen demain : ${exn.titre}`, `À ${fT(exn.s)}. Révise léger et dors bien.`, d + '|veille']);
+  }
+  return out.sort((a,b) => a[0] - b[0]);
+}
+/* réécrit le fichier des rappels si quelque chose a changé (abonnement, coche, report, nouveau jour) */
+async function pushCycle(){
+  const P = PUSHR && PUSHR.push;
+  if (!P || !P.vapid) return;   // personne n'a encore activé les notifications
+  const dead = new Set((PUSHR.state && PUSHR.state.dead) || []);
+  const subs = (P.subs || []).filter(x => x && x.endpoint && !dead.has(x.endpoint));
+  if (pushMe && !dead.has(pushMe.endpoint) && !subs.some(x => x.endpoint === pushMe.endpoint)) subs.push(pushMe);
+  if (pushMe && dead.has(pushMe.endpoint)) { pushMe = null; savePushMe(); paintNotif(); }
+  const nu = { v:1, vapid:P.vapid, subs, plan: pushPlan() };
+  if (JSON.stringify(nu) === JSON.stringify({ v:1, vapid:P.vapid, subs:P.subs || [], plan:P.plan || [] })) return;
+  await ghFetch('/gists/' + GHS.id, { method:'PATCH', body: JSON.stringify({ files:{ [PFILE]:{ content: JSON.stringify(nu) } } }) });
+  PUSHR.push = nu;
+}
+const pushNote = t => { const n = $('#pushNote'); if (n) n.textContent = t; };
+async function pushEnable(){
+  if (!pushOK()) { pushNote('Ce navigateur ne gère pas les notifications.'); return; }
+  let perm;
+  try { perm = await Notification.requestPermission(); } catch(e) { perm = 'denied'; }   // iOS : à demander tout de suite après le toucher
+  if (perm !== 'granted') { pushNote('Notifications refusées. Réglages > Notifications > Révisions pour les autoriser.'); return; }
+  pushNote('Activation…');
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    await ghRead();
+    const P = (PUSHR.push && PUSHR.push.vapid) ? PUSHR.push : { v:1, vapid: await makeVapid(), subs:[], plan:[] };
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && P.vapid.pub !== (pushMe && pushMe.key)) { await sub.unsubscribe(); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: unb64u(P.vapid.pub) });
+    const j = sub.toJSON();
+    pushMe = { endpoint:j.endpoint, keys:j.keys, key:P.vapid.pub, t:Date.now() }; savePushMe();
+    PUSHR.push = { ...P, subs:(P.subs || []).filter(x => x.endpoint !== j.endpoint) };
+    PUSHR.push.subs.push(pushMe); PUSHR.push.plan = [];   // force l'écriture
+    await pushCycle();
+    paintNotif(); toast('Notifications activées');
+  } catch(e) { pushNote('Activation impossible : ' + (e && e.status ? ghErr(e) : (e && e.message) || 'erreur inconnue')); }
+}
+async function pushDisable(){
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch(e) {}
+  const ep = pushMe && pushMe.endpoint; pushMe = null; savePushMe();
+  try { await ghRead(); if (PUSHR.push) { PUSHR.push = { ...PUSHR.push, subs:(PUSHR.push.subs || []).filter(x => x.endpoint !== ep) }; await ghFetch('/gists/' + GHS.id, { method:'PATCH', body: JSON.stringify({ files:{ [PFILE]:{ content: JSON.stringify(PUSHR.push) } } }) }); } } catch(e) {}
+  paintNotif(); toast('Notifications coupées sur cet appareil');
+}
+async function pushTest(){
+  try { const reg = await navigator.serviceWorker.ready; await reg.showNotification('Test réussi', { body:'Les rappels arriveront comme ça, même app fermée.', icon:'icon-192.png', tag:'test' }); }
+  catch(e) { pushNote('Test impossible : ' + (e && e.message || 'erreur')); }
+}
+function notifHTML(){
+  let t, acts = '';
+  if (SY.mode === 'claude' || SY.mode === 'claude-wait') t = 'Les rappels marchent avec l’app installée depuis alexy2108.github.io/planning-revisions : ouvre ce lien dans Safari, puis Partager > Sur l’écran d’accueil.';
+  else if (!pushOK()) t = isIOS && !isStandalone() ? 'Ajoute d’abord l’app à l’écran d’accueil (Partager > Sur l’écran d’accueil), puis ouvre-la depuis l’icône.' : 'Ce navigateur ne gère pas les notifications.';
+  else if (!(GHS.token && GHS.id)) t = 'Active d’abord la synchro GitHub juste au-dessus : les rappels passent par ton Gist.';
+  else if (pushMe) { t = 'Activées sur cet appareil : réveil, départ, début de chaque bloc, bilan du soir, mélatonine et veille d’examen. Elles peuvent arriver jusqu’à 10 min en retard.'; acts = '<button class="minib" data-act="push-test">Tester</button><button class="minib" data-act="push-off">Couper sur cet appareil</button>'; }
+  else { t = 'Un rappel au réveil, au départ, au début de chaque bloc, pour le bilan du soir et la mélatonine, même quand l’app est fermée.'; acts = '<button class="minib" data-act="push-on">Activer les notifications</button>'; }
+  return `<b>Notifications</b><p>${t}</p>${acts ? `<div class="acts">${acts}</div>` : ''}<p class="sync-n" id="pushNote" role="status"></p>`;
+}
+function paintNotif(){ const el = $('#notifBox'); if (el) el.innerHTML = notifHTML(); }
 
 /* --- compte Claude (base de l'artifact) --- */
 async function claudeStart(){
@@ -1897,6 +2039,10 @@ const ACTS = {
   'gh-off'(){ if (!confirm('Arrêter la synchro automatique sur cet appareil ? Tes coches restent ici et sur les autres appareils.')) return; GHS = {}; try { localStorage.removeItem(KEYGH); } catch(e) {} SY.state = 'off'; SY.msg = ''; paintSync(true); },
   'sync-now'(){ syncNow(true); },
   'focus-open': openFocus,
+  'push-on': pushEnable,
+  'push-off': pushDisable,
+  'push-test': pushTest,
+  'motiv-x'(){ const m = $('#motiv'); if (m) m.remove(); },
   'focus-close': closeFocus,
   sound(){
     ui.sound = !soundOn(); saveUi();
@@ -1961,7 +2107,7 @@ addEventListener('keydown', e => {
 /* ============================== temps réel ============================== */
 let lastMin = Math.floor(NOW.min);
 const paneNow = sel => document.querySelector(`#dayBody .pane:last-child ${sel}`);
-function refreshNow(){ const box = paneNow('.a-now'); if (box) { box.innerHTML = nowCardHTML() + eveHTML(); grow(box); } }
+function refreshNow(){ const box = paneNow('.a-now'); if (box) { const m = $('#motiv'); if (m) m.classList.remove('fadein'); box.innerHTML = (m ? m.outerHTML : '') + nowCardHTML() + eveHTML(); grow(box); } }
 function tick(){
   const prevDate = NOW.date; NOW = nowZ();
   const mi = Math.floor(NOW.min), newMin = mi !== lastMin, newHour = newMin && Math.floor(mi/60) !== Math.floor(lastMin/60);
